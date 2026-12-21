@@ -11,3 +11,6 @@ logs/
 *.pkl
 *.onnx
 *.pt
+*.egg-info/
+build/
+dist/
