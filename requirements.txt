@@ -1,0 +1,7 @@
+langgraph>=0.2
+lightgbm>=4.5
+joblib>=1.4
+pandas>=2.2
+scikit-learn>=1.5
+shap>=0.46
+PyYAML>=6.0

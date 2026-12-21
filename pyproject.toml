@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "self-healing-aiops-mvp"
+version = "0.1.0"
+description = "A read-only, dry-run Self-Healing AIOps MVP."
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=0.2",
+    "lightgbm>=4.5",
+    "joblib>=1.4",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "shap>=0.46",
+    "PyYAML>=6.0",
+]
+
+[project.scripts]
+self-healing-aiops = "self_healing_aiops.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,14 @@
+version: 1
+execution_enabled: false
+allowed_actions:
+  - id: no_action
+    labels: [Normal]
+    description: No remediation is needed.
+  - id: collect_diagnostics
+    labels: [ISP_Degradation, Bandwidth_Hog, BruteForce_Scan]
+    description: Recommend collecting approved diagnostics and notifying an operator.
+recommendations:
+  Normal: no_action
+  ISP_Degradation: collect_diagnostics
+  Bandwidth_Hog: collect_diagnostics
+  BruteForce_Scan: collect_diagnostics

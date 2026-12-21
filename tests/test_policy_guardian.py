@@ -1,0 +1,79 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+from self_healing_aiops.agents import diagnose_with_ollama
+from self_healing_aiops.guardian import verify
+from self_healing_aiops.policy import PolicyError, check_action, dry_run, load_policy
+
+
+POLICY = {
+    "version": 1,
+    "execution_enabled": False,
+    "allowed_actions": [
+        {"id": "collect_diagnostics", "labels": ["BruteForce_Scan"]}
+    ],
+    "recommendations": {"BruteForce_Scan": "collect_diagnostics"},
+}
+
+
+class PolicyAndGuardianTests(unittest.TestCase):
+    def test_policy_rejects_enabled_execution(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "policy.yaml"
+            path.write_text(
+                yaml.safe_dump({**POLICY, "execution_enabled": True}),
+                encoding="utf-8",
+            )
+            with self.assertRaises(PolicyError):
+                load_policy(path)
+
+    def test_dry_run_never_executes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            result = dry_run(
+                POLICY,
+                "BruteForce_Scan",
+                "collect_diagnostics",
+                Path(directory) / "audit.jsonl",
+            )
+            self.assertTrue(result["approved"])
+            self.assertFalse(result["executed"])
+            self.assertEqual(result["execution"], "dry_run")
+
+    def test_policy_rejects_unapproved_action(self) -> None:
+        approved, _ = check_action(
+            POLICY, "BruteForce_Scan", "arbitrary_command"
+        )
+        self.assertFalse(approved)
+
+    def test_ollama_rejects_non_local_endpoint(self) -> None:
+        with self.assertRaises(ValueError):
+            diagnose_with_ollama({}, [], "model", "https://example.com")
+
+    def test_guardian_rejects_device_not_in_cited_evidence(self) -> None:
+        context = {"label": "BruteForce_Scan"}
+        diagnosis = {
+            "label": "BruteForce_Scan",
+            "summary": "Repeated failed logins observed.",
+            "device": "unmentioned-host",
+            "ip": None,
+            "evidence_ids": ["log-1"],
+            "confidence": 0.8,
+        }
+        result = verify(
+            context,
+            diagnosis,
+            {"id": "collect_diagnostics"},
+            [{"id": "log-1", "source": "syslog", "text": "failed logins"}],
+            POLICY,
+        )
+        self.assertFalse(result["passed"])
+        self.assertTrue(
+            any("device" in issue.lower() for issue in result["issues"])
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
