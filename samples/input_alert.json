@@ -1,0 +1,20 @@
+﻿{
+  "scenario_id": "BF-01",
+  "timestamp": "2026-12-10T10:00:00",
+  "label": "BruteForce_Scan",
+  "probabilities": {
+    "Normal": 0.01,
+    "ISP_Degradation": 0.01,
+    "Bandwidth_Hog": 0.03,
+    "BruteForce_Scan": 0.95
+  },
+  "features": {
+    "failed_login_count_10s": 48
+  },
+  "evidence": [
+    {
+      "source": "Windows Security",
+      "event_id": 4625
+    }
+  ]
+}

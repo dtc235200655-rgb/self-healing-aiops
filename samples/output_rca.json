@@ -1,0 +1,13 @@
+﻿{
+  "predicted_label": "BruteForce_Scan",
+  "assessment": "Dữ liệu có dấu hiệu nghi ngờ brute force, chưa đủ để xác nhận.",
+  "evidence": [
+    "event_id:4625",
+    "failed_login_count_10s:48"
+  ],
+  "missing_info": [
+    "IP nguồn",
+    "tài khoản",
+    "log gốc"
+  ]
+}
