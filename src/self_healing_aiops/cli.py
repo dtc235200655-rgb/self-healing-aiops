@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .dataset import validate_dataset
 from .ml import train_model
 from .workflow import build_workflow
 
@@ -19,6 +20,11 @@ def main() -> None:
     train.add_argument("--csv", required=True)
     train.add_argument("--artifact", default="models/anomaly_model.joblib")
 
+    validate = commands.add_parser(
+        "validate-data", help="Check CSV labels, sessions, features and split coverage."
+    )
+    validate.add_argument("--csv", required=True)
+
     run = commands.add_parser("run", help="Run the read-only, dry-run workflow.")
     run.add_argument("--input", required=True, help="JSON telemetry/evidence request.")
     run.add_argument("--model", default="models/anomaly_model.joblib")
@@ -28,6 +34,12 @@ def main() -> None:
     run.add_argument("--ollama-url", default="http://localhost:11434")
     args = parser.parse_args()
 
+    if args.command == "validate-data":
+        report = validate_dataset(args.csv)
+        _write_json(report)
+        if not report["trainable"]:
+            raise SystemExit(2)
+        return
     if args.command == "train":
         _write_json(train_model(args.csv, args.artifact))
         return

@@ -11,33 +11,14 @@ import shap
 from lightgbm import LGBMClassifier
 from sklearn.metrics import classification_report, confusion_matrix, f1_score
 
+from .dataset import load_labeled_csv, split_sessions
+
 
 def _parse_timestamp(value: str) -> datetime:
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed
-
-
-def _session_splits(
-    frame: pd.DataFrame, session_column: str, time_column: str
-) -> tuple[set[str], set[str], set[str]]:
-    session_times = (
-        frame.groupby(session_column)[time_column]
-        .min()
-        .sort_values(kind="stable")
-    )
-    sessions = list(session_times.index)
-    if len(sessions) < 4:
-        raise ValueError("At least 4 distinct sessions are required for a 70/15/15 split.")
-    train_end = max(1, int(len(sessions) * 0.70))
-    validation_end = max(train_end + 1, int(len(sessions) * 0.85))
-    validation_end = min(validation_end, len(sessions) - 1)
-    return (
-        set(sessions[:train_end]),
-        set(sessions[train_end:validation_end]),
-        set(sessions[validation_end:]),
-    )
 
 
 def train_model(
@@ -47,27 +28,13 @@ def train_model(
     session_column: str = "session_id",
     time_column: str = "timestamp",
 ) -> dict[str, Any]:
-    frame = pd.read_csv(csv_path)
-    required = {label_column, session_column, time_column}
-    missing_columns = required - set(frame.columns)
-    if missing_columns:
-        raise ValueError(f"CSV is missing required columns: {sorted(missing_columns)}")
-    frame = frame.dropna(subset=list(required)).copy()
-    frame[time_column] = pd.to_datetime(frame[time_column], utc=True, errors="coerce")
-    frame = frame.dropna(subset=[time_column])
-    frame[label_column] = frame[label_column].astype(str)
-    frame[session_column] = frame[session_column].astype(str)
-    feature_columns = [
-        column
-        for column in frame.select_dtypes(include=[np.number]).columns
-        if column not in {label_column, session_column, time_column}
-    ]
-    if not feature_columns:
-        raise ValueError("CSV must contain at least one numeric telemetry feature.")
+    frame, feature_columns, _ = load_labeled_csv(
+        csv_path, label_column, session_column, time_column
+    )
     if frame[label_column].nunique() < 2:
         raise ValueError("Training requires at least two observed labels.")
 
-    train_sessions, validation_sessions, test_sessions = _session_splits(
+    train_sessions, validation_sessions, test_sessions = split_sessions(
         frame, session_column, time_column
     )
     train = frame[frame[session_column].isin(train_sessions)]

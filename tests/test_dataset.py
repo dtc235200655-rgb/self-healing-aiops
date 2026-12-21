@@ -1,0 +1,92 @@
+import csv
+import tempfile
+import unittest
+from pathlib import Path
+
+import pandas as pd
+
+from self_healing_aiops.dataset import split_sessions, validate_dataset
+
+
+class DatasetValidationTests(unittest.TestCase):
+    def write_csv(self, path: Path, session_count: int) -> None:
+        labels = [
+            "Normal",
+            "ISP_Degradation",
+            "Bandwidth_Hog",
+            "BruteForce_Scan",
+        ]
+        with path.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(
+                stream,
+                fieldnames=["timestamp", "session_id", "label", "cpu_percent"],
+            )
+            writer.writeheader()
+            for session_index in range(session_count):
+                writer.writerow(
+                    {
+                        "timestamp": f"2026-01-{session_index + 1:02d}T00:00:00Z",
+                        "session_id": f"session-{session_index}",
+                        "label": labels[session_index % len(labels)],
+                        "cpu_percent": session_index * 10,
+                    }
+                )
+
+    def test_validation_reports_class_counts_and_session_splits(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "data.csv"
+            self.write_csv(path, 8)
+            report = validate_dataset(path)
+            self.assertTrue(report["trainable"])
+            self.assertEqual(report["usable_rows"], 8)
+            self.assertEqual(report["session_count"], 8)
+            self.assertEqual(
+                set(report["class_counts"]),
+                {"Normal", "ISP_Degradation", "Bandwidth_Hog", "BruteForce_Scan"},
+            )
+            self.assertEqual(
+                sum(
+                    split["session_count"]
+                    for split in report["split_counts"].values()
+                ),
+                8,
+            )
+
+    def test_validation_blocks_too_few_sessions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "data.csv"
+            self.write_csv(path, 3)
+            report = validate_dataset(path)
+            self.assertFalse(report["trainable"])
+            self.assertEqual(report["split_counts"], {})
+            self.assertTrue(
+                any("4 distinct sessions" in item for item in report["warnings"])
+            )
+
+    def test_split_keeps_sessions_disjoint(self) -> None:
+        frame = pd.DataFrame(
+            {
+                "session_id": ["a", "a", "b", "b", "c", "c", "d", "d"],
+                "timestamp": pd.to_datetime(
+                    [
+                        "2026-01-01T00:00:00Z",
+                        "2026-01-01T00:00:01Z",
+                        "2026-01-02T00:00:00Z",
+                        "2026-01-02T00:00:01Z",
+                        "2026-01-03T00:00:00Z",
+                        "2026-01-03T00:00:01Z",
+                        "2026-01-04T00:00:00Z",
+                        "2026-01-04T00:00:01Z",
+                    ],
+                    utc=True,
+                ),
+            }
+        )
+        train, validation, test = split_sessions(frame, "session_id", "timestamp")
+        self.assertFalse(train & validation)
+        self.assertFalse(train & test)
+        self.assertFalse(validation & test)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -22,6 +22,12 @@ Chạy kiểm thử:
 
 CSV cần có `timestamp`, `session_id`, `label` và ít nhất một cột telemetry dạng số. Mỗi phiên được giữ trọn trong một tập; các phiên được sắp theo thời gian bắt đầu rồi chia xấp xỉ 70/15/15. Mô hình chỉ fit trên tập train; tập validation được giữ riêng; macro-F1, precision/recall, confusion matrix và số mẫu test được in ra. Giá trị thiếu ở feature được LightGBM xử lý như missing; hàng thiếu nhãn, phiên hoặc timestamp bị loại.
 
+Kiểm tra mức sẵn sàng của tập dữ liệu trước khi huấn luyện. Báo cáo cho biết số mẫu từng lớp, nhãn thiếu/ngoài phạm vi, feature không phải số, giá trị thiếu và độ phủ từng split. Lệnh trả mã thoát khác 0 nếu dữ liệu chưa đủ phiên hoặc nhãn để huấn luyện.
+
+```powershell
+self-healing-aiops validate-data --csv data\labeled.csv
+```
+
 ```powershell
 self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.joblib
 ```
