@@ -1,7 +1,6 @@
-# Schema dữ liệu chung — trạng thái chốt một phần
+# Schema dữ liệu chung v1
 
-**Đã chốt:** danh sách cột chung bên dưới.
-**Đang chờ Linh xác nhận:** mapping/đơn vị nguồn từng VM, quy tắc session dùng chung giữa các VM, và số session/mẫu tối thiểu theo từng nhãn. Chưa chuẩn hóa, gộp hoặc huấn luyện dữ liệu cho đến khi các mục này được xác nhận.
+Danh sách cột, mapping/đơn vị dưới đây và ngưỡng thu thập đã được chốt. Dữ liệu chuẩn hóa được tạo từ bản sao; không ghi đè CSV gốc.
 
 ## Cột chung
 
@@ -22,14 +21,16 @@ Feature máy không thu thập được để trống (`null`/NaN), **không đi
 ## Mapping hiện tại
 
 - **VM1 và VM3:** `load1` → `load_1m`; `mem_available_kb / 1024` → `memory_available_mib`; `rx_bytes`, `tx_bytes`, `rx_packets`, `tx_packets` → các cột counter chung; không có `cpu_pct`.
-- **VM2:** `cpu_pct` giữ nguyên; `rx_bytes_total`, `tx_bytes_total` → byte counter chung; không có `load_1m` và packet counter. Cần xác nhận `available_memory_mb` đang tính theo MiB trước khi map sang `memory_available_mib`.
-- Các cột mạng VM1/VM3 hiện không có hậu tố `_total`; nhờ Linh xác nhận chúng là counter tích lũy để dùng chung với VM2.
+- **VM2:** `cpu_pct` giữ nguyên; `available_memory_mb` được coi là MiB và giữ nguyên giá trị; `rx_bytes_total`, `tx_bytes_total` → byte counter chung; không có `load_1m` và packet counter.
+- Counter được giữ nguyên tại thời điểm lấy mẫu; không tính rate/delta. Trong ba file hiện có, giá trị counter không giảm giữa các mẫu; counter reset trong các lần thu sau cần được ghi nhận, không chuyển âm thầm thành tốc độ.
 
 ## Session và nhãn
 
 `session_id` là một lần chạy kịch bản; các VM tham gia cùng lần chạy dùng chung ID, lần chạy lặp lại dùng ID mới. Nhãn chỉ dùng bốn giá trị enum trên.
 
-Validator hiện yêu cầu tối thiểu **4 session tổng cộng** để chia train/validation/test và ít nhất **2 nhãn trong train**. Code chưa quy định số session/mẫu tối thiểu riêng cho từng nhãn; nhờ Linh chốt mức đó trước khi thu tiếp. Để đo metric theo lớp, mỗi nhãn cần có mẫu trong train và test.
+`session_id` xác định một lần chạy kịch bản chung cho các VM; cùng lần chạy phải dùng cùng ID, lần lặp lại phải dùng ID mới. `vm_id` xác định máy ghi. Mỗi session chỉ có một label.
+
+Ngưỡng thu thập/evaluation gate: **7 session độc lập cho mỗi nhãn**, **ít nhất 120 mẫu cho mỗi VM trong mỗi session**, đủ cả ba VM trong mỗi session, và timestamp của các VM có khoảng giao nhau. Tổng mục tiêu là 28 session. Với split thời gian hiện tại, 28 session tạo 19 train / 4 validation / 5 test; mỗi nhãn phải xuất hiện trong cả ba split. Đây là ngưỡng vận hành để có độ phủ lớp trong từng split, không phải bảo đảm chất lượng thống kê.
 
 ## Kiểm tra sau khi chuẩn hóa
 
@@ -39,8 +40,14 @@ Sau khi chuẩn hóa thành một CSV chung:
 .\.venv\Scripts\python.exe -m self_healing_aiops.cli validate-data --csv data\labeled.csv --time-column timestamp_utc
 ```
 
-Điều kiện tối thiểu để validator báo `trainable: true`: timestamp/session/label hợp lệ, có feature số, ít nhất 4 session và ít nhất 2 nhãn trong train. Lệnh trả mã `0` khi đạt điều kiện này, mã `2` khi chưa đạt; vẫn cần xem cảnh báo độ phủ từng nhãn ở các split.
+Validator collection gate:
+
+```powershell
+.\.venv\Scripts\python.exe tools\validate_collection.py --csv data\labeled.csv
+```
+
+Gate đạt khi mỗi nhãn có ít nhất 7 session, mỗi session có ít nhất 120 mẫu từ từng VM, session chỉ có một nhãn, timestamp các VM giao nhau và mọi nhãn có mặt trong train/validation/test. Lệnh trả mã `0` khi đạt, mã `2` khi chưa đạt. `validate-data` vẫn dùng để kiểm tra điều kiện huấn luyện cơ bản.
 
 ## Tình trạng dữ liệu hiện có
 
-Ba file hiện tại đều chỉ có nhãn `Normal`. Chúng còn có cùng `session_id=normal_01` nhưng khoảng thời gian ghi khác nhau, nên cần xác nhận ID đó là cùng một lần chạy hay ba lần capture riêng. Chưa gộp hoặc huấn luyện cho đến khi thống nhất các điểm trên.
+Ba file hiện tại đều chỉ có nhãn `Normal` và cùng `session_id=normal_01`; theo quy tắc đã chốt, đây là một lần chạy chung. Các khoảng timestamp không giao nhau, nên collection gate sẽ đánh dấu session này chưa đồng bộ. Dữ liệu này không đủ lớp/phiên để huấn luyện.

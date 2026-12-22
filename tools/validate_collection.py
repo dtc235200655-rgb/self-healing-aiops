@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+from self_healing_aiops.dataset import EXPECTED_LABELS, load_labeled_csv, split_sessions
+
+
+MIN_SESSIONS_PER_LABEL = 7
+MIN_SAMPLES_PER_VM_SESSION = 120
+EXPECTED_VMS = {"VM1", "VM2", "VM3"}
+
+
+def validate_collection(csv_path: str | Path) -> dict[str, Any]:
+    frame, feature_columns, row_counts = load_labeled_csv(
+        csv_path,
+        label_column="label",
+        session_column="session_id",
+        time_column="timestamp_utc",
+    )
+    issues: list[str] = []
+    if "vm_id" not in frame.columns:
+        raise ValueError("Normalized telemetry CSV must include vm_id.")
+    if row_counts["rows_dropped_missing_required"]:
+        issues.append("Rows with missing timestamp, session_id or label were dropped.")
+    if row_counts["rows_dropped_invalid_timestamp"]:
+        issues.append("Rows with invalid timestamps were dropped.")
+    unexpected_vms = sorted(set(frame["vm_id"].astype(str)) - EXPECTED_VMS)
+    if unexpected_vms:
+        issues.append(f"Unexpected vm_id values: {unexpected_vms}")
+
+    label_counts = {
+        str(label): int(count)
+        for label, count in frame["label"].value_counts().sort_index().items()
+    }
+    sessions_by_label: dict[str, int] = {}
+    for label in EXPECTED_LABELS:
+        label_frame = frame[frame["label"] == label]
+        session_count = int(label_frame["session_id"].nunique())
+        sessions_by_label[label] = session_count
+        if session_count < MIN_SESSIONS_PER_LABEL:
+            issues.append(
+                f"{label} has {session_count} sessions; "
+                f"requires {MIN_SESSIONS_PER_LABEL}."
+            )
+
+    session_label_counts = frame.groupby("session_id")["label"].nunique()
+    mixed_sessions = sorted(
+        str(session_id)
+        for session_id in session_label_counts[session_label_counts != 1].index
+    )
+    if mixed_sessions:
+        issues.append(f"Each session must have one label; mixed sessions: {mixed_sessions}")
+
+    session_summaries: dict[str, Any] = {}
+    for session_id, session_frame in frame.groupby("session_id", sort=False):
+        rows_by_vm: dict[str, int] = {}
+        ranges: list[tuple[pd.Timestamp, pd.Timestamp]] = []
+        for vm_id in sorted(EXPECTED_VMS):
+            vm_frame = session_frame[session_frame["vm_id"] == vm_id]
+            row_count = int(len(vm_frame))
+            rows_by_vm[vm_id] = row_count
+            if row_count < MIN_SAMPLES_PER_VM_SESSION:
+                issues.append(
+                    f"Session {session_id}, {vm_id} has {row_count} samples; "
+                    f"requires {MIN_SAMPLES_PER_VM_SESSION}."
+                )
+            if row_count:
+                ranges.append((vm_frame["timestamp_utc"].min(), vm_frame["timestamp_utc"].max()))
+        if len(ranges) == len(EXPECTED_VMS):
+            overlap_start = max(start for start, _ in ranges)
+            overlap_end = min(end for _, end in ranges)
+            if overlap_start > overlap_end:
+                issues.append(f"Session {session_id} has no timestamp overlap across VMs.")
+        else:
+            issues.append(f"Session {session_id} is missing one or more VM captures.")
+        session_summaries[str(session_id)] = {
+            "label": str(session_frame["label"].iloc[0]),
+            "rows_by_vm": rows_by_vm,
+        }
+
+    split_coverage: dict[str, list[str]] = {}
+    session_count = int(frame["session_id"].nunique())
+    if session_count < 4:
+        issues.append(
+            f"Only {session_count} sessions; at least 4 are needed for non-empty splits."
+        )
+    else:
+        train_sessions, validation_sessions, test_sessions = split_sessions(
+            frame, "session_id", "timestamp_utc"
+        )
+        for split_name, sessions in (
+            ("train", train_sessions),
+            ("validation", validation_sessions),
+            ("test", test_sessions),
+        ):
+            present = set(
+                frame[frame["session_id"].isin(sessions)]["label"].astype(str)
+            )
+            absent = sorted(set(EXPECTED_LABELS) - present)
+            split_coverage[split_name] = sorted(present)
+            if absent:
+                issues.append(f"{split_name} split is missing labels: {absent}")
+
+    return {
+        **row_counts,
+        "ready": not issues,
+        "session_count": session_count,
+        "sample_count": int(len(frame)),
+        "labels": label_counts,
+        "sessions_by_label": sessions_by_label,
+        "feature_columns": feature_columns,
+        "split_coverage": split_coverage,
+        "session_summaries": session_summaries,
+        "issues": issues,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Check per-label collection targets before model training."
+    )
+    parser.add_argument("--csv", required=True, help="Normalized common-schema CSV.")
+    args = parser.parse_args()
+    report = validate_collection(args.csv)
+    print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+    if not report["ready"]:
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()

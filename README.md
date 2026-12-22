@@ -25,7 +25,7 @@ CSV cần có `timestamp`, `session_id`, `label` và ít nhất một cột tele
 
 Nếu tên cột thời gian trong CSV khác `timestamp` (ví dụ `timestamp_utc`), truyền tên cột qua `--time-column` cho cả `validate-data` và `train`.
 
-### Đề xuất schema telemetry chung v1 (cột đã chốt, mapping còn chờ xác nhận)
+### Schema telemetry chung v1
 
 Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn vị và ý nghĩa để các VM có thể ghi dữ liệu nhất quán. CSV đã chuẩn hóa dùng các cột:
 
@@ -41,9 +41,25 @@ Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn v
 | `rx_bytes_counter` / `tx_bytes_counter` | số nguyên, byte | Bộ đếm byte nhận/gửi tại thời điểm lấy mẫu |
 | `rx_packets_counter` / `tx_packets_counter` | số nguyên, packet | Bộ đếm packet nhận/gửi tại thời điểm lấy mẫu |
 
-Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. Quy đổi từ các file hiện có: `timestamp_utc` giữ nguyên; `mem_available_kb` chia `1024` để ra MiB; `available_memory_mb` được hiểu là MiB theo đơn vị collector hiện tại; `load1` đổi thành `load_1m`; các trường `rx_*`/`tx_*` được đổi sang tên counter chung. Cần xác nhận collector của VM2 ghi `available_memory_mb` theo MiB trước khi gộp dữ liệu.
+Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. `mem_available_kb` chia `1024` để ra MiB; theo mapping đã chốt, `available_memory_mb` của VM2 được coi là MiB. Các trường mạng được giữ là counter thô, không suy ra rate/delta.
 
-`session_id` phải đại diện cho lần chạy kịch bản, không phải tên file hay tên VM. Các mẫu từ nhiều VM thuộc cùng lần chạy phải dùng cùng ID để tránh rò rỉ giữa train/test; mỗi lần chạy lặp lại phải có ID mới. `vm_id` ghi riêng máy phát sinh dữ liệu.
+`session_id` đại diện cho một lần chạy kịch bản chung giữa các VM; lần chạy lặp lại phải có ID mới. `vm_id` ghi riêng máy phát sinh dữ liệu. Ngưỡng collection gate là 7 session/nhãn và tối thiểu 120 mẫu/VM/session; mọi nhãn phải xuất hiện trong từng split, đủ cả ba VM và có timestamp giao nhau.
+
+Chuẩn hóa ba CSV nguồn vào bản sao theo schema chung:
+
+```powershell
+.\.venv\Scripts\python.exe tools\prepare_telemetry.py `
+  --input C:\Users\Linh\Downloads\normal_01_vm1.csv `
+  --input C:\Users\Linh\Downloads\normal_01_vm2.csv `
+  --input C:\Users\Linh\Downloads\normal_01_vm3.csv `
+  --output data\labeled.csv
+```
+
+Kiểm tra collection gate trước khi train:
+
+```powershell
+.\.venv\Scripts\python.exe tools\validate_collection.py --csv data\labeled.csv
+```
 
 Kiểm tra mức sẵn sàng của tập dữ liệu trước khi huấn luyện. Báo cáo cho biết số mẫu từng lớp, nhãn thiếu/ngoài phạm vi, feature không phải số, giá trị thiếu và độ phủ từng split. Lệnh trả mã thoát khác 0 nếu dữ liệu chưa đủ phiên hoặc nhãn để huấn luyện.
 
