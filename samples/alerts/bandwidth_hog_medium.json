@@ -15,7 +15,7 @@
   "evidence": [
     {
       "source": "Interface telemetry",
-      "metric": "tx_bytes_counter"
+      "metric": "tx_bytes_per_second"
     }
   ]
 }
