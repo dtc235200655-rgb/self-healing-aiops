@@ -43,15 +43,18 @@ Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn v
 
 Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. `mem_available_kb` của VM1/VM3 chia `1024` để ra MiB; Linh xác nhận `available_memory_mb` của VM2 là MiB. Linh cũng xác nhận counter mạng Linux/Windows cùng ngữ nghĩa; normalizer chuyển delta counter chia cho elapsed seconds thành rate. Mẫu đầu tiên của mỗi session và khoảng có counter reset được để trống; reset được báo trong summary.
 
-Linh xác nhận ba file `normal_01` là ba lần thu riêng; mỗi file/capture cần một `session_id` riêng. Dùng `--separate-captures` để tạo ID riêng, không gộp chúng thành một session phối hợp. `vm_id` là metadata, không phải feature. Collection gate đang cấu hình 7 session độc lập/nhãn và tối thiểu 120 mẫu/VM/session; một session đạt gate cần đủ cả ba VM, timestamp giao nhau và mọi nhãn xuất hiện trong từng split.
+Linh xác nhận từng file `normal_01` và `normal_02` là capture riêng; mỗi capture cần một `session_id` riêng. Dùng `--separate-captures` để tạo ID riêng, không gộp các VM thành session phối hợp. `vm_id` là metadata, không phải feature. Collection gate đang cấu hình 7 session độc lập/nhãn và tối thiểu 120 mẫu/VM/session; một session đạt gate cần đủ cả ba VM, timestamp giao nhau và mọi nhãn xuất hiện trong từng split.
 
-Chuẩn hóa ba CSV nguồn vào bản sao theo schema chung (ba file hiện tại là capture riêng):
+Chuẩn hóa các CSV nguồn vào bản sao theo schema chung:
 
 ```powershell
 .\.venv\Scripts\python.exe tools\prepare_telemetry.py `
   --input C:\Users\Linh\Downloads\normal_01_vm1.csv `
   --input C:\Users\Linh\Downloads\normal_01_vm2.csv `
   --input C:\Users\Linh\Downloads\normal_01_vm3.csv `
+  --input C:\Users\Linh\Downloads\normal_02_vm1.csv `
+  --input C:\Users\Linh\Downloads\normal_02_vm2.csv `
+  --input C:\Users\Linh\Downloads\normal_02_vm3.csv `
   --separate-captures `
   --output data\labeled.csv
 ```
@@ -76,7 +79,7 @@ self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.
 self-healing-aiops validate-data --csv data\telemetry.csv --time-column timestamp_utc
 ```
 
-Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Ba capture hiện có chỉ chứa nhãn `Normal`; chúng không đủ số session/nhãn và mỗi session chỉ có một VM, nên collection gate và điều kiện train đều không đạt. File CSV cục bộ bị `.gitignore` loại khỏi Git.
+Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Sáu capture hiện có (hai lần thu cho mỗi VM) chỉ chứa nhãn `Normal`; mỗi capture là một session một VM, nên collection gate và điều kiện train đều không đạt. File CSV cục bộ bị `.gitignore` loại khỏi Git.
 
 ## Chạy workflow
 

@@ -1,6 +1,6 @@
 # Schema dữ liệu chung v2 — đã xác nhận
 
-Tên cột và đơn vị dưới đây phản ánh các xác nhận của Linh: memory VM2 là MiB, ba file `normal_01` là ba lần thu riêng, và counter mạng Linux/Windows cùng ngữ nghĩa nên được chuyển thành tốc độ theo thời gian. Dữ liệu gốc không bị ghi đè.
+Tên cột và đơn vị dưới đây phản ánh các xác nhận của Linh: memory VM2 là MiB, các capture `normal_01`/`normal_02` là các lần thu riêng, và counter mạng Linux/Windows cùng ngữ nghĩa nên được chuyển thành tốc độ theo thời gian. Dữ liệu gốc không bị ghi đè.
 
 ## Cột chung
 
@@ -26,15 +26,15 @@ Feature máy không thu thập được để trống (`null`/NaN), **không đi
 
 ## Session và nhãn
 
-`session_id` xác định một lần chạy kịch bản chung cho các VM; cùng lần chạy dùng chung ID, lần lặp lại dùng ID mới. Linh xác nhận ba file `normal_01` hiện tại là ba lần thu riêng, nên mỗi capture cần ID riêng (ví dụ `normal_01_vm1`, `normal_01_vm2`, `normal_01_vm3`), không dùng chung `normal_01`. `vm_id` là metadata, không phải feature. Mỗi session chỉ có một label trong bốn giá trị enum trên.
+`session_id` xác định một lần chạy kịch bản chung cho các VM; cùng lần chạy dùng chung ID, lần lặp lại dùng ID mới. Linh xác nhận mỗi file trong các capture `normal_01` và `normal_02` là một lần thu riêng, nên mỗi capture cần ID riêng (ví dụ `normal_02_VM1`, `normal_02_VM2`, `normal_02_VM3`), không gộp theo tên scenario. `vm_id` là metadata, không phải feature. Mỗi session chỉ có một label trong bốn giá trị enum trên.
 
-Ba file `normal_01` được xác nhận là ba lần thu riêng; mỗi capture cần ID riêng, chẳng hạn `normal_01_VM1`, `normal_01_VM2`, `normal_01_VM3`. Chúng không tạo session đủ ba VM nên không đạt collection gate. Dữ liệu gốc không bị sửa đổi.
+Các capture riêng không tạo session đủ ba VM nên không đạt collection gate. Dữ liệu gốc không bị sửa đổi.
 
 Ngưỡng thu thập/evaluation gate: **7 session độc lập cho mỗi nhãn**, **ít nhất 120 mẫu cho mỗi VM trong mỗi session**, đủ cả ba VM trong mỗi session, và timestamp của các VM có khoảng giao nhau. Tổng mục tiêu là 28 session. Với split thời gian hiện tại, 28 session tạo 19 train / 4 validation / 5 test; mỗi nhãn phải xuất hiện trong cả ba split. Đây là ngưỡng vận hành để có độ phủ lớp trong từng split, không phải bảo đảm chất lượng thống kê.
 
 ## Kiểm tra sau khi chuẩn hóa
 
-Chuẩn hóa thành một CSV chung (với `--separate-captures` cho ba file riêng ở trên):
+Chuẩn hóa thành một CSV chung (với `--separate-captures` cho các capture riêng ở trên):
 
 ```powershell
 .\.venv\Scripts\python.exe -m self_healing_aiops.cli validate-data --csv data\labeled.csv --time-column timestamp_utc
@@ -50,4 +50,4 @@ Gate đạt khi mỗi nhãn có ít nhất 7 session, mỗi session có ít nh�
 
 ## Tình trạng dữ liệu hiện có
 
-Ba file hiện tại đều chỉ có nhãn `Normal` và cùng giá trị tên `normal_01`, nhưng Linh xác nhận đây là ba lần thu riêng. Mỗi capture cần session ID riêng; với cách chia đó, không capture nào có đủ ba VM theo gate. VM1 không giao thời gian với VM2/VM3; VM2 và VM3 có khoảng giao nhau. Dữ liệu hiện tại không đủ lớp/phiên để huấn luyện.
+Sáu capture hiện có (`normal_01` và `normal_02`, một capture cho mỗi VM mỗi lần thu) đều có 120 mẫu và nhãn `Normal`; chúng được gán sáu session riêng. Không capture nào có đủ ba VM, và các timestamp không tạo khoảng giao nhau của cả ba máy trong mỗi lần thu. Collection gate vẫn chưa đạt: `Normal` có 6 session thay vì 7, các session thiếu hai VM, và ba nhãn còn lại chưa có dữ liệu. Không huấn luyện.
