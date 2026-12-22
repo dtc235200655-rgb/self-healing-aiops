@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "execution_mode": "dry_run",
+  "targets": [
+    "VM1",
+    "VM2",
+    "VM3"
+  ],
+  "actions": {
+    "review_authentication_events": "Rà soát sự kiện xác thực.",
+    "review_network_usage": "Rà soát lưu lượng và nguồn tiêu thụ băng thông.",
+    "review_link_health": "Kiểm tra độ trễ, mất gói và trạng thái đường truyền.",
+    "escalate_to_operator": "Chuyển cảnh báo cho người vận hành xác minh."
+  },
+  "rules": {
+    "BruteForce_Scan": {
+      "low": "review_authentication_events",
+      "medium": "review_authentication_events",
+      "high": "escalate_to_operator",
+      "critical": "escalate_to_operator"
+    },
+    "Bandwidth_Hog": {
+      "low": "review_network_usage",
+      "medium": "review_network_usage",
+      "high": "escalate_to_operator",
+      "critical": "escalate_to_operator"
+    },
+    "ISP_Degradation": {
+      "low": "review_link_health",
+      "medium": "review_link_health",
+      "high": "escalate_to_operator",
+      "critical": "escalate_to_operator"
+    }
+  }
+}

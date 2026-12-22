@@ -1,0 +1,12 @@
+{
+  "alert_id": "DEMO_BRUTEFORCE_001",
+  "label": "BruteForce_Scan",
+  "severity": "high",
+  "target": "VM2",
+  "status": "DRY_RUN_SUCCESS",
+  "proposed_action": "escalate_to_operator",
+  "description": "Chuyển cảnh báo cho người vận hành xác minh.",
+  "execution_mode": "dry_run",
+  "executed": false,
+  "requires_human_review": true
+}

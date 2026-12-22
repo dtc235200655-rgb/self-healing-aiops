@@ -1,0 +1,6 @@
+{
+  "alert_id": "DEMO_BANDWIDTH_001",
+  "label": "Bandwidth_Hog",
+  "severity": "medium",
+  "target": "VM2"
+}

@@ -1,0 +1,6 @@
+{
+  "alert_id": "DEMO_BRUTEFORCE_001",
+  "label": "BruteForce_Scan",
+  "severity": "high",
+  "target": "VM2"
+}

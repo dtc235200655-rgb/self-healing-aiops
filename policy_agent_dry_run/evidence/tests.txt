@@ -1,0 +1,9 @@
+test_invalid (test_agent.AgentTests.test_invalid) ... ok
+test_mapping (test_agent.AgentTests.test_mapping) ... ok
+test_missing_mapping (test_agent.AgentTests.test_missing_mapping) ... ok
+test_mode (test_agent.AgentTests.test_mode) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

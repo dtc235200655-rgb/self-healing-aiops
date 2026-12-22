@@ -1,0 +1,12 @@
+{
+  "alert_id": "DEMO_BANDWIDTH_001",
+  "label": "Bandwidth_Hog",
+  "severity": "medium",
+  "target": "VM2",
+  "status": "DRY_RUN_SUCCESS",
+  "proposed_action": "review_network_usage",
+  "description": "Rà soát lưu lượng và nguồn tiêu thụ băng thông.",
+  "execution_mode": "dry_run",
+  "executed": false,
+  "requires_human_review": true
+}
