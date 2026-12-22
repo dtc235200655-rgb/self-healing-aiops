@@ -1,6 +1,7 @@
-# Đề xuất schema dữ liệu 
+# Schema dữ liệu chung — trạng thái chốt một phần
 
-
+**Đã chốt:** danh sách cột chung bên dưới.
+**Đang chờ Linh xác nhận:** mapping/đơn vị nguồn từng VM, quy tắc session dùng chung giữa các VM, và số session/mẫu tối thiểu theo từng nhãn. Chưa chuẩn hóa, gộp hoặc huấn luyện dữ liệu cho đến khi các mục này được xác nhận.
 
 ## Cột chung
 

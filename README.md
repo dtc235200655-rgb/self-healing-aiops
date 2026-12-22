@@ -25,7 +25,7 @@ CSV cần có `timestamp`, `session_id`, `label` và ít nhất một cột tele
 
 Nếu tên cột thời gian trong CSV khác `timestamp` (ví dụ `timestamp_utc`), truyền tên cột qua `--time-column` cho cả `validate-data` và `train`.
 
-### Schema telemetry chung v1
+### Đề xuất schema telemetry chung v1 (cột đã chốt, mapping còn chờ xác nhận)
 
 Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn vị và ý nghĩa để các VM có thể ghi dữ liệu nhất quán. CSV đã chuẩn hóa dùng các cột:
 
