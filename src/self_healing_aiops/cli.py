@@ -19,11 +19,13 @@ def main() -> None:
     train = commands.add_parser("train", help="Train/evaluate on a labeled CSV.")
     train.add_argument("--csv", required=True)
     train.add_argument("--artifact", default="models/anomaly_model.joblib")
+    train.add_argument("--time-column", default="timestamp")
 
     validate = commands.add_parser(
         "validate-data", help="Check CSV labels, sessions, features and split coverage."
     )
     validate.add_argument("--csv", required=True)
+    validate.add_argument("--time-column", default="timestamp")
 
     run = commands.add_parser("run", help="Run the read-only, dry-run workflow.")
     run.add_argument("--input", required=True, help="JSON telemetry/evidence request.")
@@ -35,13 +37,15 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.command == "validate-data":
-        report = validate_dataset(args.csv)
+        report = validate_dataset(args.csv, time_column=args.time_column)
         _write_json(report)
         if not report["trainable"]:
             raise SystemExit(2)
         return
     if args.command == "train":
-        _write_json(train_model(args.csv, args.artifact))
+        _write_json(
+            train_model(args.csv, args.artifact, time_column=args.time_column)
+        )
         return
     request_path = Path(args.input)
     with request_path.open(encoding="utf-8") as stream:
