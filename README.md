@@ -25,7 +25,7 @@ CSV cần có `timestamp`, `session_id`, `label` và ít nhất một cột tele
 
 Nếu tên cột thời gian trong CSV khác `timestamp` (ví dụ `timestamp_utc`), truyền tên cột qua `--time-column` cho cả `validate-data` và `train`.
 
-### Schema telemetry chung v1
+### Schema telemetry chung (chờ xác nhận ngữ nghĩa nguồn)
 
 Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn vị và ý nghĩa để các VM có thể ghi dữ liệu nhất quán. CSV đã chuẩn hóa dùng các cột:
 
@@ -37,15 +37,17 @@ Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn v
 | `label` | chuỗi enum | `Normal`, `ISP_Degradation`, `Bandwidth_Hog` hoặc `BruteForce_Scan` |
 | `cpu_pct` | số, % | Mức sử dụng CPU; không suy ra từ `load1` |
 | `load_1m` | số, load average | Load trung bình 1 phút; không tương đương phần trăm CPU |
-| `memory_available_mib` | số, MiB | Dung lượng bộ nhớ khả dụng |
-| `rx_bytes_counter` / `tx_bytes_counter` | số nguyên, byte | Bộ đếm byte nhận/gửi tại thời điểm lấy mẫu |
-| `rx_packets_counter` / `tx_packets_counter` | số nguyên, packet | Bộ đếm packet nhận/gửi tại thời điểm lấy mẫu |
+| `memory_available_mib` | số, MiB | Dung lượng bộ nhớ khả dụng; cách đổi từ VM2 đang chờ xác nhận |
+| `rx_bytes_counter` / `tx_bytes_counter` | số nguyên, byte | Counter tích lũy; chưa dùng trực tiếp làm feature so sánh |
+| `rx_packets_counter` / `tx_packets_counter` | số nguyên, packet | Counter tích lũy; hiện chỉ VM1/VM3 có |
 
-Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. `mem_available_kb` chia `1024` để ra MiB; theo mapping đã chốt, `available_memory_mb` của VM2 được coi là MiB. Các trường mạng được giữ là counter thô, không suy ra rate/delta.
+Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. `mem_available_kb` của VM1/VM3 chia `1024` để ra MiB. Chưa đổi `available_memory_mb` của VM2 sang MiB cho tới khi xác nhận đơn vị. Counter `/proc/net/dev` từ VM1/VM3 và counter tổng Windows từ VM2 chưa được xác nhận cùng nghĩa; nếu xác nhận tương đương, nên chuyển thành delta theo thời gian (byte/s, packet/s) và xử lý counter reset tường minh.
 
-`session_id` đại diện cho một lần chạy kịch bản chung giữa các VM; lần chạy lặp lại phải có ID mới. `vm_id` ghi riêng máy phát sinh dữ liệu. Ngưỡng collection gate là 7 session/nhãn và tối thiểu 120 mẫu/VM/session; mọi nhãn phải xuất hiện trong từng split, đủ cả ba VM và có timestamp giao nhau.
+`session_id` phải đại diện đúng cho lần chạy thực tế; chưa xác nhận ba file `normal_01` là một lần chạy phối hợp hay ba lần thu riêng, vì vậy không mặc định dùng chung ID. `vm_id` là metadata, không phải feature. Collection gate đang cấu hình 7 session độc lập/nhãn và tối thiểu 120 mẫu/VM/session; yêu cầu đủ cả ba VM, timestamp giao nhau và mọi nhãn xuất hiện trong từng split.
 
-Chuẩn hóa ba CSV nguồn vào bản sao theo schema chung:
+**Chờ Linh xác nhận trước khi chuẩn hóa/gộp lại hoặc huấn luyện:** (1) counter mạng VM1/VM3 và VM2 có cùng ngữ nghĩa không, và có dùng delta theo thời gian làm feature không; (2) `available_memory_mb` của VM2 là MB thập phân hay MiB; (3) ba file `normal_01` là một phiên phối hợp hay ba phiên thu riêng. Tập `data\labeled.csv` hiện có chỉ là bản chuẩn hóa tạm theo giả định cũ, không dùng làm thực nghiệm chính thức. Không train/thu thêm phiên cho tới khi mapping được chốt.
+
+Sau khi xác nhận ba điểm trên, có thể chuẩn hóa ba CSV nguồn vào bản sao theo schema chung:
 
 ```powershell
 .\.venv\Scripts\python.exe tools\prepare_telemetry.py `
@@ -75,7 +77,7 @@ self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.
 self-healing-aiops validate-data --csv data\telemetry.csv --time-column timestamp_utc
 ```
 
-Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Bản chuẩn hóa hiện tại `data\labeled.csv` có 360 dòng, một session `normal_01`, và chỉ nhãn `Normal`; collection gate chưa đạt vì thiếu session/nhãn và timestamp ba VM không giao nhau. Lệnh train từ chối dữ liệu một lớp và không tạo model. File CSV này bị `.gitignore` loại khỏi Git.
+Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Bản chuẩn hóa tạm `data\labeled.csv` có 360 dòng và chỉ nhãn `Normal`; chưa đủ điều kiện huấn luyện. File CSV này bị `.gitignore` loại khỏi Git.
 
 ## Chạy workflow
 
