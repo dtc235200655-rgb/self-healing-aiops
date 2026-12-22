@@ -5,6 +5,7 @@ from typing import Any
 
 from .dataset import validate_dataset
 from .ml import train_model
+from .policy import dry_run_alert, load_policy
 from .workflow import build_workflow
 
 
@@ -27,6 +28,14 @@ def main() -> None:
     validate.add_argument("--csv", required=True)
     validate.add_argument("--time-column", default="timestamp")
 
+    alert_dry_run = commands.add_parser(
+        "dry-run-alert",
+        help="Propose an allowlisted action for an alert without executing commands.",
+    )
+    alert_dry_run.add_argument("--input", required=True, help="Alert JSON file.")
+    alert_dry_run.add_argument("--policy", default="configs/policy.yaml")
+    alert_dry_run.add_argument("--audit", default="data/alert_audit.jsonl")
+
     run = commands.add_parser("run", help="Run the read-only, dry-run workflow.")
     run.add_argument("--input", required=True, help="JSON telemetry/evidence request.")
     run.add_argument("--model", default="models/anomaly_model.joblib")
@@ -46,6 +55,18 @@ def main() -> None:
         _write_json(
             train_model(args.csv, args.artifact, time_column=args.time_column)
         )
+        return
+    if args.command == "dry-run-alert":
+        with Path(args.input).open(encoding="utf-8") as stream:
+            alert = json.load(stream)
+        if not isinstance(alert, dict):
+            raise ValueError("Alert JSON must contain an object.")
+        decision = dry_run_alert(
+            alert,
+            load_policy(args.policy),
+            args.audit,
+        )
+        _write_json(decision)
         return
     request_path = Path(args.input)
     with request_path.open(encoding="utf-8") as stream:

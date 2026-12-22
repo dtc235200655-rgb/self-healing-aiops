@@ -6,7 +6,13 @@ import yaml
 
 from self_healing_aiops.agents import diagnose_with_ollama
 from self_healing_aiops.guardian import verify
-from self_healing_aiops.policy import PolicyError, check_action, dry_run, load_policy
+from self_healing_aiops.policy import (
+    PolicyError,
+    check_action,
+    dry_run,
+    dry_run_alert,
+    load_policy,
+)
 
 
 POLICY = {
@@ -41,6 +47,62 @@ class PolicyAndGuardianTests(unittest.TestCase):
             self.assertTrue(result["approved"])
             self.assertFalse(result["executed"])
             self.assertEqual(result["execution"], "dry_run")
+
+    def test_alert_dry_run_maps_labels_and_severity_without_execution(self) -> None:
+        project_root = Path(__file__).resolve().parents[1]
+        policy = load_policy(project_root / "configs" / "policy.yaml")
+        alerts = [
+            (
+                "BruteForce_Scan",
+                "High",
+                "escalate_security_operator",
+            ),
+            (
+                "Bandwidth_Hog",
+                "Medium",
+                "collect_network_diagnostics",
+            ),
+            (
+                "ISP_Degradation",
+                "Medium",
+                "collect_uplink_diagnostics",
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            audit_path = Path(directory) / "alert_audit.jsonl"
+            for label, severity, expected_action in alerts:
+                with self.subTest(label=label, severity=severity):
+                    result = dry_run_alert(
+                        {
+                            "scenario_id": "test-01",
+                            "timestamp": "2026-12-22T14:00:00Z",
+                            "label": label,
+                            "severity": severity,
+                        },
+                        policy,
+                        audit_path,
+                    )
+                    self.assertEqual(
+                        result["proposed_action"]["id"], expected_action
+                    )
+                    self.assertEqual(result["execution"], "dry_run")
+                    self.assertFalse(result["executed"])
+
+    def test_alert_dry_run_rejects_unknown_severity(self) -> None:
+        project_root = Path(__file__).resolve().parents[1]
+        policy = load_policy(project_root / "configs" / "policy.yaml")
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(PolicyError, "Alert severity"):
+                dry_run_alert(
+                    {
+                        "scenario_id": "test-02",
+                        "timestamp": "2026-12-22T14:00:00Z",
+                        "label": "BruteForce_Scan",
+                        "severity": "SEV-9",
+                    },
+                    policy,
+                    Path(directory) / "alert_audit.jsonl",
+                )
 
     def test_policy_rejects_unapproved_action(self) -> None:
         approved, _ = check_action(

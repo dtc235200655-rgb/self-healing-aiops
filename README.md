@@ -63,6 +63,44 @@ Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Khô
 
 ## Chạy workflow
 
+### Policy agent: đề xuất dry-run từ alert JSON
+
+Lệnh `dry-run-alert` đọc schema alert riêng, không thay đổi schema CSV huấn luyện. Alert cần có `scenario_id`, `timestamp` (ISO 8601), `label` và `severity` tường minh (`Critical`, `High`, `Medium`, `Low`); `probabilities`, `features` và `evidence` được giữ làm ngữ cảnh tham khảo. Policy chỉ chọn action ID đã allowlist, ghi audit và luôn trả `execution: dry_run`, `executed: false`. Không có lệnh hệ thống, SSH hay WinRM nào được gọi.
+
+Mapping đề xuất mặc định trong `configs/policy.yaml`:
+
+| Nhãn | Low | Medium | High / Critical |
+| --- | --- | --- | --- |
+| `BruteForce_Scan` | `review_auth_events` | `collect_auth_diagnostics` | `escalate_security_operator` |
+| `Bandwidth_Hog` | `review_bandwidth_metrics` | `collect_network_diagnostics` | `escalate_network_operator` |
+| `ISP_Degradation` | `review_uplink_metrics` | `collect_uplink_diagnostics` | `escalate_network_operator` |
+
+Đây là đề xuất tĩnh để nhóm duyệt; các action chỉ mô tả việc xem xét/thu thập thông tin hoặc báo người vận hành, không tự chặn IP, đổi route hay giới hạn traffic.
+
+Chạy từng alert mẫu:
+
+```powershell
+python -m self_healing_aiops.cli dry-run-alert --input samples\alerts\brute_force_high.json --audit data\alert_audit.jsonl
+python -m self_healing_aiops.cli dry-run-alert --input samples\alerts\bandwidth_hog_medium.json --audit data\alert_audit.jsonl
+python -m self_healing_aiops.cli dry-run-alert --input samples\alerts\isp_degradation_medium.json --audit data\alert_audit.jsonl
+```
+
+Output minh chứng đã chạy được lưu tại `samples\dry_run_outputs\`. Ví dụ:
+
+```json
+{
+  "label": "BruteForce_Scan",
+  "severity": "High",
+  "proposed_action": {
+    "id": "escalate_security_operator",
+    "description": "Notify the security operator for manual assessment."
+  },
+  "approved": true,
+  "execution": "dry_run",
+  "executed": false
+}
+```
+
 Input JSON có dạng:
 
 ```json

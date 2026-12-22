@@ -1,0 +1,15 @@
+{
+  "evaluated_at": "2026-12-22T14:51:06.257417+00:00",
+  "scenario_id": "ISP-01",
+  "alert_timestamp": "2026-12-22T14:10:00Z",
+  "label": "ISP_Degradation",
+  "severity": "Medium",
+  "proposed_action": {
+    "id": "collect_uplink_diagnostics",
+    "description": "Recommend collecting uplink diagnostics for operator review."
+  },
+  "approved": true,
+  "execution": "dry_run",
+  "executed": false,
+  "reason": "Allowlisted proposal only; no command was run."
+}

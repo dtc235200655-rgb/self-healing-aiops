@@ -1,0 +1,15 @@
+{
+  "evaluated_at": "2026-12-22T14:50:45.939624+00:00",
+  "scenario_id": "BF-02",
+  "alert_timestamp": "2026-12-22T14:00:00Z",
+  "label": "BruteForce_Scan",
+  "severity": "High",
+  "proposed_action": {
+    "id": "escalate_security_operator",
+    "description": "Notify the security operator for manual assessment."
+  },
+  "approved": true,
+  "execution": "dry_run",
+  "executed": false,
+  "reason": "Allowlisted proposal only; no command was run."
+}
