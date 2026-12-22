@@ -10,21 +10,7 @@ import numpy as np
 import pandas as pd
 
 from self_healing_aiops.dataset import EXPECTED_LABELS
-
-
-CANONICAL_COLUMNS = [
-    "timestamp_utc",
-    "session_id",
-    "vm_id",
-    "label",
-    "cpu_pct",
-    "load_1m",
-    "memory_available_mib",
-    "rx_bytes_counter",
-    "rx_packets_counter",
-    "tx_bytes_counter",
-    "tx_packets_counter",
-]
+from self_healing_aiops.telemetry_schema import CANONICAL_TELEMETRY_COLUMNS
 
 LINUX_COLUMNS = {
     "timestamp_utc",
@@ -149,7 +135,7 @@ def normalize_source(path: str | Path) -> pd.DataFrame:
         ):
             normalized[target_column] = _counter(frame, source_column, source)
 
-    return normalized[CANONICAL_COLUMNS]
+    return normalized[CANONICAL_TELEMETRY_COLUMNS]
 
 
 def prepare_telemetry(

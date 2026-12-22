@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from self_healing_aiops.dataset import EXPECTED_LABELS
-from tools.prepare_telemetry import CANONICAL_COLUMNS
+from self_healing_aiops.telemetry_schema import CANONICAL_TELEMETRY_COLUMNS
 from tools.validate_collection import validate_collection
 
 
@@ -19,7 +19,7 @@ class CollectionValidationTests(unittest.TestCase):
             )
             for vm_id in ("VM1", "VM2", "VM3"):
                 for sample_index in range(120):
-                    row = {column: None for column in CANONICAL_COLUMNS}
+                    row = {column: None for column in CANONICAL_TELEMETRY_COLUMNS}
                     row.update(
                         {
                             "timestamp_utc": start
@@ -31,7 +31,7 @@ class CollectionValidationTests(unittest.TestCase):
                         }
                     )
                     rows.append(row)
-        pd.DataFrame(rows, columns=CANONICAL_COLUMNS).to_csv(path, index=False)
+        pd.DataFrame(rows, columns=CANONICAL_TELEMETRY_COLUMNS).to_csv(path, index=False)
 
     def test_collection_gate_accepts_balanced_sessions_and_samples(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -66,7 +66,7 @@ class CollectionValidationTests(unittest.TestCase):
                             "memory_available_mib": 700,
                         }
                     )
-            pd.DataFrame(rows, columns=CANONICAL_COLUMNS).to_csv(path, index=False)
+            pd.DataFrame(rows, columns=CANONICAL_TELEMETRY_COLUMNS).to_csv(path, index=False)
             report = validate_collection(path)
             self.assertFalse(report["ready"])
             self.assertTrue(
@@ -75,6 +75,15 @@ class CollectionValidationTests(unittest.TestCase):
             self.assertTrue(
                 any("at least 4 are needed" in issue for issue in report["issues"])
             )
+
+    def test_collection_gate_rejects_missing_canonical_columns(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "incomplete.csv"
+            pd.DataFrame(
+                [{"timestamp_utc": "2026-12-22T13:33:00Z", "label": "Normal"}]
+            ).to_csv(path, index=False)
+            with self.assertRaisesRegex(ValueError, "missing columns"):
+                validate_collection(path)
 
 
 if __name__ == "__main__":

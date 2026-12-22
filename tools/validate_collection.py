@@ -8,6 +8,7 @@ from typing import Any
 import pandas as pd
 
 from self_healing_aiops.dataset import EXPECTED_LABELS, load_labeled_csv, split_sessions
+from self_healing_aiops.telemetry_schema import CANONICAL_TELEMETRY_COLUMNS
 
 
 MIN_SESSIONS_PER_LABEL = 7
@@ -16,6 +17,17 @@ EXPECTED_VMS = {"VM1", "VM2", "VM3"}
 
 
 def validate_collection(csv_path: str | Path) -> dict[str, Any]:
+    headers = set(pd.read_csv(csv_path, nrows=0).columns)
+    missing_columns = sorted(set(CANONICAL_TELEMETRY_COLUMNS) - headers)
+    extra_columns = sorted(headers - set(CANONICAL_TELEMETRY_COLUMNS))
+    if missing_columns or extra_columns:
+        details = []
+        if missing_columns:
+            details.append(f"missing columns: {missing_columns}")
+        if extra_columns:
+            details.append(f"unexpected columns: {extra_columns}")
+        raise ValueError("CSV does not match the common schema: " + "; ".join(details))
+
     frame, feature_columns, row_counts = load_labeled_csv(
         csv_path,
         label_column="label",

@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from tools.prepare_telemetry import CANONICAL_COLUMNS, prepare_telemetry
+from self_healing_aiops.telemetry_schema import CANONICAL_TELEMETRY_COLUMNS
+from tools.prepare_telemetry import prepare_telemetry
 
 
 class TelemetryPreparationTests(unittest.TestCase):
@@ -71,7 +72,7 @@ class TelemetryPreparationTests(unittest.TestCase):
             summary = prepare_telemetry([vm1, vm2], output)
             result = pd.read_csv(output)
 
-            self.assertEqual(list(result.columns), CANONICAL_COLUMNS)
+            self.assertEqual(list(result.columns), CANONICAL_TELEMETRY_COLUMNS)
             self.assertEqual(summary["row_count"], 2)
             self.assertEqual(set(result["session_id"]), {"normal_01"})
             self.assertEqual(set(result["vm_id"]), {"VM1", "VM2"})
