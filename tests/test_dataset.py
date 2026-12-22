@@ -63,6 +63,43 @@ class DatasetValidationTests(unittest.TestCase):
                 any("4 distinct sessions" in item for item in report["warnings"])
             )
 
+    def test_numeric_metadata_ids_are_not_selected_as_features(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "data.csv"
+            with path.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(
+                    stream,
+                    fieldnames=[
+                        "timestamp",
+                        "session_id",
+                        "label",
+                        "cpu_percent",
+                        "vm_id",
+                        "scenario_id",
+                        "event_code",
+                    ],
+                )
+                writer.writeheader()
+                writer.writerow(
+                    {
+                        "timestamp": "2026-01-01T00:00:00Z",
+                        "session_id": "session-1",
+                        "label": "Normal",
+                        "cpu_percent": 12.5,
+                        "vm_id": 2,
+                        "scenario_id": 101,
+                        "event_code": 4625,
+                    }
+                )
+
+            report = validate_dataset(path)
+
+            self.assertEqual(report["feature_columns"], ["cpu_percent"])
+            self.assertEqual(
+                report["metadata_columns_excluded"],
+                ["event_code", "scenario_id", "vm_id"],
+            )
+
     def test_split_keeps_sessions_disjoint(self) -> None:
         frame = pd.DataFrame(
             {

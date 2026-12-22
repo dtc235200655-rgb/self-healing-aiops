@@ -1,6 +1,6 @@
-# Schema dữ liệu chung v1
+# Schema dữ liệu chung — cần xác nhận ngữ nghĩa nguồn
 
-Danh sách cột, mapping/đơn vị dưới đây và ngưỡng thu thập đã được chốt. Dữ liệu chuẩn hóa được tạo từ bản sao; không ghi đè CSV gốc.
+Danh sách cột và ngưỡng thu thập đã được chốt. Trước khi coi mapping là cuối cùng hoặc chuẩn hóa dữ liệu để huấn luyện, Linh cần xác nhận ba điểm về counter mạng, đơn vị memory VM2 và ý nghĩa session bên dưới. Dữ liệu gốc không bị ghi đè.
 
 ## Cột chung
 
@@ -21,8 +21,8 @@ Feature máy không thu thập được để trống (`null`/NaN), **không đi
 ## Mapping hiện tại
 
 - **VM1 và VM3:** `load1` → `load_1m`; `mem_available_kb / 1024` → `memory_available_mib`; `rx_bytes`, `tx_bytes`, `rx_packets`, `tx_packets` → các cột counter chung; không có `cpu_pct`.
-- **VM2:** `cpu_pct` giữ nguyên; `available_memory_mb` được coi là MiB và giữ nguyên giá trị; `rx_bytes_total`, `tx_bytes_total` → byte counter chung; không có `load_1m` và packet counter.
-- Counter được giữ nguyên tại thời điểm lấy mẫu; không tính rate/delta. Trong ba file hiện có, giá trị counter không giảm giữa các mẫu; counter reset trong các lần thu sau cần được ghi nhận, không chuyển âm thầm thành tốc độ.
+- **VM2:** `cpu_pct` giữ nguyên; `available_memory_mb` chỉ được map trực tiếp sang MiB nếu Linh xác nhận đơn vị; `rx_bytes_total`, `tx_bytes_total` là counter Windows; không có `load_1m` và packet counter.
+- **Counter mạng:** VM1/VM3 lấy từ `/proc/net/dev`; VM2 lấy counter tổng Windows. Không so sánh trực tiếp giá trị tích lũy giữa hệ điều hành. Sau khi xác nhận cùng nghĩa, tính delta theo thời gian thành byte/s và packet/s; phát hiện counter reset thay vì tạo delta âm.
 
 ## Session và nhãn
 

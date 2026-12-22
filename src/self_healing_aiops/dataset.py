@@ -12,6 +12,28 @@ EXPECTED_LABELS = (
     "BruteForce_Scan",
 )
 
+_METADATA_COLUMN_NAMES = {
+    "class",
+    "device",
+    "event",
+    "host",
+    "id",
+    "record",
+    "run",
+    "scenario",
+    "severity",
+    "source",
+    "target",
+    "vm",
+}
+
+
+def _is_metadata_column(column: str) -> bool:
+    normalized = column.strip().casefold()
+    return normalized in _METADATA_COLUMN_NAMES or normalized.endswith(
+        ("_id", "_label", "_class", "_code")
+    )
+
 
 def load_labeled_csv(
     csv_path: str | Path,
@@ -42,10 +64,15 @@ def load_labeled_csv(
     frame[label_column] = frame[label_column].astype(str)
     frame[session_column] = frame[session_column].astype(str)
     excluded = {label_column, session_column, time_column}
+    metadata_columns = {
+        column
+        for column in frame.columns
+        if column not in excluded and _is_metadata_column(column)
+    }
     feature_columns = [
         column
         for column in frame.select_dtypes(include=[np.number]).columns
-        if column not in excluded
+        if column not in excluded and column not in metadata_columns
     ]
     if not feature_columns:
         raise ValueError("CSV must contain at least one numeric telemetry feature.")
@@ -149,12 +176,24 @@ def validate_dataset(
             "train/validation/test splits."
         )
 
+    metadata_columns = sorted(
+        column
+        for column in frame.columns
+        if column not in {label_column, session_column, time_column}
+        and _is_metadata_column(column)
+    )
     non_numeric_columns = [
         column
         for column in frame.columns
         if column not in {label_column, session_column, time_column}
         and column not in feature_columns
+        and column not in metadata_columns
     ]
+    if metadata_columns:
+        warnings.append(
+            "Metadata/ID columns are excluded from model features: "
+            + ", ".join(metadata_columns)
+        )
     if non_numeric_columns:
         warnings.append(
             "Non-numeric columns are not used as model features: "
@@ -174,6 +213,7 @@ def validate_dataset(
         "missing_expected_labels": missing_expected,
         "unexpected_labels": unexpected_labels,
         "feature_columns": feature_columns,
+        "metadata_columns_excluded": metadata_columns,
         "feature_missing_counts": {
             column: int(frame[column].isna().sum()) for column in feature_columns
         },
