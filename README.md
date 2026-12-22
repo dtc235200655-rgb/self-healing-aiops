@@ -75,7 +75,7 @@ self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.
 self-healing-aiops validate-data --csv data\telemetry.csv --time-column timestamp_utc
 ```
 
-Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Không có CSV trong workspace hiện tại nên chưa có model hay kết quả thực nghiệm nào được tạo.
+Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Bản chuẩn hóa hiện tại `data\labeled.csv` có 360 dòng, một session `normal_01`, và chỉ nhãn `Normal`; collection gate chưa đạt vì thiếu session/nhãn và timestamp ba VM không giao nhau. Lệnh train từ chối dữ liệu một lớp và không tạo model. File CSV này bị `.gitignore` loại khỏi Git.
 
 ## Chạy workflow
 
