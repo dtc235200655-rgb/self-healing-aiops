@@ -94,6 +94,11 @@ def validate_collection(csv_path: str | Path) -> dict[str, Any]:
                     issues.append(
                         f"Session {session_id}, {vm_id} has no {feature} measurements."
                     )
+                elif feature == "packet_loss_pct" and valid_count < row_count:
+                    issues.append(
+                        f"Session {session_id}, {vm_id} has "
+                        f"{row_count - valid_count} rows without packet_loss_pct."
+                    )
             if row_count < MIN_SAMPLES_PER_VM_SESSION:
                 issues.append(
                     f"Session {session_id}, {vm_id} has {row_count} samples; "

@@ -91,6 +91,8 @@ Kiểm tra collection gate trước khi train:
 .\.venv\Scripts\python.exe tools\validate_collection.py --csv data\labeled_with_probe.csv
 ```
 
+Các capture Normal cũ chưa có RTT/packet loss nên gate sẽ báo thiếu feature ở các session đó; validator không xem giá trị thiếu như số 0. Chưa nên huấn luyện với dữ liệu cũ thiếu probe vì mô hình có thể học sự thiếu feature thay vì suy giảm mạng.
+
 Kiểm tra mức sẵn sàng của tập dữ liệu trước khi huấn luyện. Báo cáo cho biết số mẫu từng lớp, nhãn thiếu/ngoài phạm vi, feature không phải số, giá trị thiếu và độ phủ từng split. Lệnh trả mã thoát khác 0 nếu dữ liệu chưa đủ phiên hoặc nhãn để huấn luyện.
 
 ```powershell

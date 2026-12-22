@@ -87,6 +87,21 @@ class CollectionValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing columns"):
                 validate_collection(path)
 
+    def test_collection_gate_rejects_missing_packet_loss_samples(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "labeled.csv"
+            self.write_ready_dataset(path)
+            frame = pd.read_csv(path)
+            frame.loc[0, "packet_loss_pct"] = None
+            frame.to_csv(path, index=False)
+
+            report = validate_collection(path)
+
+            self.assertFalse(report["ready"])
+            self.assertTrue(
+                any("rows without packet_loss_pct" in issue for issue in report["issues"])
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

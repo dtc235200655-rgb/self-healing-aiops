@@ -1,6 +1,6 @@
-# Schema dữ liệu chung v2 — đã xác nhận
+# Schema dữ liệu chung v3 — bổ sung Kali probe
 
-Tên cột và đơn vị dưới đây phản ánh các xác nhận của Linh: memory VM2 là MiB, các capture `normal_01`/`normal_02` là các lần thu riêng, và counter mạng Linux/Windows cùng ngữ nghĩa nên được chuyển thành tốc độ theo thời gian. Dữ liệu gốc không bị ghi đè.
+Tên cột và đơn vị dưới đây phản ánh các xác nhận của Linh: memory VM2 là MiB, các capture `normal_01`/`normal_02` là các lần thu riêng, counter mạng Linux/Windows cùng ngữ nghĩa nên được chuyển thành tốc độ theo thời gian, và RTT/packet loss được đo từ Kali trên interface lab. Dữ liệu gốc không bị ghi đè.
 
 ## Cột chung
 
@@ -49,7 +49,7 @@ Validator collection gate (các capture riêng hiện tại dự kiến chưa đ
 .\.venv\Scripts\python.exe tools\validate_collection.py --csv data\labeled.csv
 ```
 
-Gate đạt khi mỗi nhãn có ít nhất 7 session, mỗi session có ít nhất 120 mẫu từ từng VM, session chỉ có một nhãn, timestamp các VM giao nhau, mỗi VM/session có RTT và packet loss, và mọi nhãn có mặt trong train/validation/test. Lệnh trả mã `0` khi đạt, mã `2` khi chưa đạt. `validate-data` vẫn dùng để kiểm tra điều kiện huấn luyện cơ bản.
+Gate đạt khi mỗi nhãn có ít nhất 7 session, mỗi session có ít nhất 120 mẫu từ từng VM, session chỉ có một nhãn, timestamp các VM giao nhau, mọi hàng có packet loss và mỗi VM/session có ít nhất một RTT hợp lệ, đồng thời mọi nhãn có mặt trong train/validation/test. Lệnh trả mã `0` khi đạt, mã `2` khi chưa đạt. `validate-data` vẫn dùng để kiểm tra điều kiện huấn luyện cơ bản.
 
 ## Tình trạng dữ liệu hiện có
 
