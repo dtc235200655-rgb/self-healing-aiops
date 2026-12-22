@@ -58,7 +58,33 @@ def _counter(frame: pd.DataFrame, column: str, path: Path) -> pd.Series:
     return values.astype("int64")
 
 
-def normalize_source(path: str | Path) -> pd.DataFrame:
+def _counter_rate(
+    timestamps: pd.Series,
+    session_ids: pd.Series,
+    counters: pd.Series,
+    path: Path,
+    source_column: str,
+) -> tuple[pd.Series, int]:
+    rates = pd.Series(np.nan, index=counters.index, dtype="float64")
+    reset_count = 0
+    for _, indices in session_ids.groupby(session_ids, sort=False).groups.items():
+        session_timestamps = timestamps.loc[indices]
+        if session_timestamps.duplicated().any():
+            raise ValueError(
+                f"{path.name}: duplicate timestamps prevent deriving {source_column} rates."
+            )
+        elapsed_seconds = session_timestamps.diff().dt.total_seconds()
+        delta = counters.loc[indices].diff()
+        resets = delta < 0
+        reset_count += int(resets.sum())
+        valid_intervals = delta.ge(0) & elapsed_seconds.gt(0)
+        rates.loc[indices] = delta.div(elapsed_seconds).where(valid_intervals)
+    return rates, reset_count
+
+
+def normalize_source(
+    path: str | Path, separate_captures: bool = False
+) -> pd.DataFrame:
     source = Path(path)
     vm_id = _vm_id(source)
     frame = pd.read_csv(source, encoding="utf-8-sig")
@@ -90,23 +116,30 @@ def normalize_source(path: str | Path) -> pd.DataFrame:
     timestamps = pd.to_datetime(frame["timestamp_utc"], utc=True, errors="coerce")
     if timestamps.isna().any():
         raise ValueError(f"{source.name}: timestamp_utc contains invalid timestamps.")
+    frame = frame.assign(_parsed_timestamp=timestamps).sort_values(
+        ["session_id", "_parsed_timestamp"], kind="stable"
+    ).reset_index(drop=True)
+    timestamps = frame.pop("_parsed_timestamp")
 
     normalized = pd.DataFrame(index=frame.index)
     normalized["timestamp_utc"] = timestamps.dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     normalized["session_id"] = frame["session_id"].astype(str)
+    if separate_captures:
+        normalized["session_id"] = normalized["session_id"] + "_" + vm_id
     normalized["vm_id"] = vm_id
     normalized["label"] = frame["label"].astype(str)
 
     for column in ("cpu_pct", "load_1m", "memory_available_mib"):
         normalized[column] = np.nan
     for column in (
-        "rx_bytes_counter",
-        "rx_packets_counter",
-        "tx_bytes_counter",
-        "tx_packets_counter",
+        "rx_bytes_per_second",
+        "rx_packets_per_second",
+        "tx_bytes_per_second",
+        "tx_packets_per_second",
     ):
         normalized[column] = np.nan
 
+    source_counters: dict[str, tuple[str, pd.Series]] = {}
     if vm_id == "VM2":
         cpu = _numeric(frame, "cpu_pct", source)
         if ((cpu < 0) | (cpu > 100)).any():
@@ -116,8 +149,16 @@ def normalize_source(path: str | Path) -> pd.DataFrame:
         if (memory < 0).any():
             raise ValueError(f"{source.name}: available_memory_mb cannot be negative.")
         normalized["memory_available_mib"] = memory
-        normalized["rx_bytes_counter"] = _counter(frame, "rx_bytes_total", source)
-        normalized["tx_bytes_counter"] = _counter(frame, "tx_bytes_total", source)
+        source_counters = {
+            "rx_bytes_per_second": (
+                "rx_bytes_total",
+                _counter(frame, "rx_bytes_total", source),
+            ),
+            "tx_bytes_per_second": (
+                "tx_bytes_total",
+                _counter(frame, "tx_bytes_total", source),
+            ),
+        }
     else:
         load = _numeric(frame, "load1", source)
         if (load < 0).any():
@@ -127,19 +168,37 @@ def normalize_source(path: str | Path) -> pd.DataFrame:
         if (memory_kib < 0).any():
             raise ValueError(f"{source.name}: mem_available_kb cannot be negative.")
         normalized["memory_available_mib"] = memory_kib / 1024
-        for source_column, target_column in (
-            ("rx_bytes", "rx_bytes_counter"),
-            ("rx_packets", "rx_packets_counter"),
-            ("tx_bytes", "tx_bytes_counter"),
-            ("tx_packets", "tx_packets_counter"),
-        ):
-            normalized[target_column] = _counter(frame, source_column, source)
+        source_counters = {
+            target_column: (source_column, _counter(frame, source_column, source))
+            for source_column, target_column in (
+                ("rx_bytes", "rx_bytes_per_second"),
+                ("rx_packets", "rx_packets_per_second"),
+                ("tx_bytes", "tx_bytes_per_second"),
+                ("tx_packets", "tx_packets_per_second"),
+            )
+        }
 
-    return normalized[CANONICAL_TELEMETRY_COLUMNS]
+    counter_resets: dict[str, int] = {}
+    for target_column, (source_column, counter_values) in source_counters.items():
+        rates, reset_count = _counter_rate(
+            timestamps,
+            normalized["session_id"],
+            counter_values,
+            source,
+            source_column,
+        )
+        normalized[target_column] = rates
+        counter_resets[source_column] = reset_count
+
+    result = normalized[CANONICAL_TELEMETRY_COLUMNS]
+    result.attrs["counter_resets"] = counter_resets
+    return result
 
 
 def prepare_telemetry(
-    input_paths: list[str | Path], output_path: str | Path
+    input_paths: list[str | Path],
+    output_path: str | Path,
+    separate_captures: bool = False,
 ) -> dict[str, Any]:
     if not input_paths:
         raise ValueError("At least one input CSV is required.")
@@ -148,10 +207,15 @@ def prepare_telemetry(
     if output.resolve() in sources:
         raise ValueError("Output path must not overwrite an input CSV.")
 
-    combined = pd.concat(
-        [normalize_source(path) for path in sources],
-        ignore_index=True,
-    )
+    normalized_sources = [
+        normalize_source(path, separate_captures=separate_captures)
+        for path in sources
+    ]
+    counter_resets = {
+        source.name: normalized.attrs["counter_resets"]
+        for source, normalized in zip(sources, normalized_sources)
+    }
+    combined = pd.concat(normalized_sources, ignore_index=True)
     combined = combined.sort_values(
         ["timestamp_utc", "session_id", "vm_id"], kind="stable"
     ).reset_index(drop=True)
@@ -171,8 +235,9 @@ def prepare_telemetry(
             str(label): int(count)
             for label, count in combined["label"].value_counts().sort_index().items()
         },
-        "memory_unit_assumption": "available_memory_mb is treated as MiB for VM2.",
-        "network_values": "Raw counters are preserved; no rates or deltas are derived.",
+        "memory_unit": "available_memory_mb is mapped to MiB for VM2.",
+        "network_rates": "Counter deltas divided by elapsed seconds; first sample and reset intervals are missing.",
+        "counter_resets": counter_resets,
     }
 
 
@@ -187,10 +252,19 @@ def main() -> None:
         help="Source CSV; pass once for each file.",
     )
     parser.add_argument("--output", default="data/labeled.csv")
+    parser.add_argument(
+        "--separate-captures",
+        action="store_true",
+        help="Give each input capture a distinct session ID, even if source IDs match.",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
-            prepare_telemetry(args.input, args.output),
+            prepare_telemetry(
+                args.input,
+                args.output,
+                separate_captures=args.separate_captures,
+            ),
             ensure_ascii=False,
             indent=2,
             allow_nan=False,

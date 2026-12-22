@@ -25,7 +25,7 @@ CSV cần có `timestamp`, `session_id`, `label` và ít nhất một cột tele
 
 Nếu tên cột thời gian trong CSV khác `timestamp` (ví dụ `timestamp_utc`), truyền tên cột qua `--time-column` cho cả `validate-data` và `train`.
 
-### Schema telemetry chung (chờ xác nhận ngữ nghĩa nguồn)
+### Schema telemetry chung v2 (đã xác nhận)
 
 Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn vị và ý nghĩa để các VM có thể ghi dữ liệu nhất quán. CSV đã chuẩn hóa dùng các cột:
 
@@ -38,22 +38,21 @@ Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn v
 | `cpu_pct` | số, % | Mức sử dụng CPU; không suy ra từ `load1` |
 | `load_1m` | số, load average | Load trung bình 1 phút; không tương đương phần trăm CPU |
 | `memory_available_mib` | số, MiB | Dung lượng bộ nhớ khả dụng |
-| `rx_bytes_counter` / `tx_bytes_counter` | số nguyên, byte | Counter tích lũy; chưa dùng trực tiếp làm feature so sánh |
-| `rx_packets_counter` / `tx_packets_counter` | số nguyên, packet | Counter tích lũy; hiện chỉ VM1/VM3 có |
+| `rx_bytes_per_second` / `tx_bytes_per_second` | số, byte/s | Tốc độ byte tính từ delta counter và thời gian thực |
+| `rx_packets_per_second` / `tx_packets_per_second` | số, packet/s | Tốc độ packet; VM2 không thu packet counter nên để trống |
 
-Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. `mem_available_kb` của VM1/VM3 chia `1024` để ra MiB; Linh đã xác nhận `available_memory_mb` của VM2 là MiB. Counter `/proc/net/dev` từ VM1/VM3 và counter tổng Windows từ VM2 chưa được xác nhận cùng nghĩa; nếu xác nhận tương đương, nên chuyển thành delta theo thời gian (byte/s, packet/s) và xử lý counter reset tường minh.
+Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. `mem_available_kb` của VM1/VM3 chia `1024` để ra MiB; Linh xác nhận `available_memory_mb` của VM2 là MiB. Linh cũng xác nhận counter mạng Linux/Windows cùng ngữ nghĩa; normalizer chuyển delta counter chia cho elapsed seconds thành rate. Mẫu đầu tiên của mỗi session và khoảng có counter reset được để trống; reset được báo trong summary.
 
-Linh xác nhận ba file `normal_01` là ba lần thu riêng; mỗi file/capture cần một `session_id` riêng (ví dụ `normal_01_vm1`, `normal_01_vm2`, `normal_01_vm3`), không dùng chung ID. `vm_id` là metadata, không phải feature. Collection gate đang cấu hình 7 session độc lập/nhãn và tối thiểu 120 mẫu/VM/session; một session đạt gate cần đủ cả ba VM, timestamp giao nhau và mọi nhãn xuất hiện trong từng split.
+Linh xác nhận ba file `normal_01` là ba lần thu riêng; mỗi file/capture cần một `session_id` riêng. Dùng `--separate-captures` để tạo ID riêng, không gộp chúng thành một session phối hợp. `vm_id` là metadata, không phải feature. Collection gate đang cấu hình 7 session độc lập/nhãn và tối thiểu 120 mẫu/VM/session; một session đạt gate cần đủ cả ba VM, timestamp giao nhau và mọi nhãn xuất hiện trong từng split.
 
-**Còn chờ xác nhận trước khi chuẩn hóa/gộp lại hoặc huấn luyện:** counter mạng VM1/VM3 và VM2 có cùng ngữ nghĩa không, và có thống nhất dùng delta theo thời gian làm feature không. Tập `data\labeled.csv` hiện có vẫn dùng chung `normal_01` cho cả ba capture nên không phản ánh xác nhận session mới; đây là bản tạm, không dùng làm thực nghiệm chính thức. Các capture này cũng không tạo một session đủ ba VM theo collection gate.
-
-Sau khi xác nhận ba điểm trên, có thể chuẩn hóa ba CSV nguồn vào bản sao theo schema chung:
+Chuẩn hóa ba CSV nguồn vào bản sao theo schema chung (ba file hiện tại là capture riêng):
 
 ```powershell
 .\.venv\Scripts\python.exe tools\prepare_telemetry.py `
   --input C:\Users\Linh\Downloads\normal_01_vm1.csv `
   --input C:\Users\Linh\Downloads\normal_01_vm2.csv `
   --input C:\Users\Linh\Downloads\normal_01_vm3.csv `
+  --separate-captures `
   --output data\labeled.csv
 ```
 
@@ -77,7 +76,7 @@ self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.
 self-healing-aiops validate-data --csv data\telemetry.csv --time-column timestamp_utc
 ```
 
-Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Bản chuẩn hóa tạm `data\labeled.csv` có 360 dòng và chỉ nhãn `Normal`; chưa đủ điều kiện huấn luyện. File CSV này bị `.gitignore` loại khỏi Git.
+Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Ba capture hiện có chỉ chứa nhãn `Normal`; chúng không đủ số session/nhãn và mỗi session chỉ có một VM, nên collection gate và điều kiện train đều không đạt. File CSV cục bộ bị `.gitignore` loại khỏi Git.
 
 ## Chạy workflow
 

@@ -6,8 +6,8 @@ CANONICAL_TELEMETRY_COLUMNS = [
     "cpu_pct",
     "load_1m",
     "memory_available_mib",
-    "rx_bytes_counter",
-    "rx_packets_counter",
-    "tx_bytes_counter",
-    "tx_packets_counter",
+    "rx_bytes_per_second",
+    "rx_packets_per_second",
+    "tx_bytes_per_second",
+    "tx_packets_per_second",
 ]
