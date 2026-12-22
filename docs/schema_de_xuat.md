@@ -26,9 +26,7 @@ Feature máy không thu thập được để trống (`null`/NaN), **không đi
 
 ## Session và nhãn
 
-`session_id` là một lần chạy kịch bản; các VM tham gia cùng lần chạy dùng chung ID, lần chạy lặp lại dùng ID mới. Nhãn chỉ dùng bốn giá trị enum trên.
-
-`session_id` xác định một lần chạy kịch bản chung cho các VM; cùng lần chạy phải dùng cùng ID, lần lặp lại phải dùng ID mới. `vm_id` xác định máy ghi. Mỗi session chỉ có một label.
+`session_id` xác định một lần chạy kịch bản chung cho các VM; cùng lần chạy dùng chung ID, lần lặp lại dùng ID mới. `vm_id` là metadata, không phải feature. Mỗi session chỉ có một label trong bốn giá trị enum trên.
 
 Ngưỡng thu thập/evaluation gate: **7 session độc lập cho mỗi nhãn**, **ít nhất 120 mẫu cho mỗi VM trong mỗi session**, đủ cả ba VM trong mỗi session, và timestamp của các VM có khoảng giao nhau. Tổng mục tiêu là 28 session. Với split thời gian hiện tại, 28 session tạo 19 train / 4 validation / 5 test; mỗi nhãn phải xuất hiện trong cả ba split. Đây là ngưỡng vận hành để có độ phủ lớp trong từng split, không phải bảo đảm chất lượng thống kê.
 
