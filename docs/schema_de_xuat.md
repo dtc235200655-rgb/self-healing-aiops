@@ -1,6 +1,6 @@
-# Đề xuất schema dữ liệu chung gửi Linh
+# Đề xuất schema dữ liệu 
 
-Linh ơi, mình đề xuất schema CSV chung v1 như sau. Nhờ Linh xác nhận mapping và đơn vị trước khi mình chuẩn hóa hoặc thu thêm dữ liệu.
+
 
 ## Cột chung
 
