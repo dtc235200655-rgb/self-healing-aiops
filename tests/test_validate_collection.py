@@ -28,6 +28,8 @@ class CollectionValidationTests(unittest.TestCase):
                             "vm_id": vm_id,
                             "label": label,
                             "memory_available_mib": 700,
+                            "rtt_ms": 12.5,
+                            "packet_loss_pct": 0,
                         }
                     )
                     rows.append(row)

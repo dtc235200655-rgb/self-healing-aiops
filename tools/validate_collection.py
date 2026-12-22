@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from self_healing_aiops.dataset import EXPECTED_LABELS, load_labeled_csv, split_sessions
@@ -45,6 +46,13 @@ def validate_collection(csv_path: str | Path) -> dict[str, Any]:
     if unexpected_vms:
         issues.append(f"Unexpected vm_id values: {unexpected_vms}")
 
+    rtt_values = frame["rtt_ms"].dropna().to_numpy(dtype=float)
+    if not np.isfinite(rtt_values).all() or (rtt_values < 0).any():
+        issues.append("rtt_ms values must be finite and non-negative.")
+    loss_values = frame["packet_loss_pct"].dropna().to_numpy(dtype=float)
+    if ((loss_values < 0) | (loss_values > 100)).any():
+        issues.append("packet_loss_pct values must be between 0 and 100.")
+
     label_counts = {
         str(label): int(count)
         for label, count in frame["label"].value_counts().sort_index().items()
@@ -71,11 +79,21 @@ def validate_collection(csv_path: str | Path) -> dict[str, Any]:
     session_summaries: dict[str, Any] = {}
     for session_id, session_frame in frame.groupby("session_id", sort=False):
         rows_by_vm: dict[str, int] = {}
+        probe_coverage_by_vm: dict[str, dict[str, int]] = {}
         ranges: list[tuple[pd.Timestamp, pd.Timestamp]] = []
         for vm_id in sorted(EXPECTED_VMS):
             vm_frame = session_frame[session_frame["vm_id"] == vm_id]
             row_count = int(len(vm_frame))
             rows_by_vm[vm_id] = row_count
+            probe_coverage_by_vm[vm_id] = {
+                feature: int(vm_frame[feature].notna().sum())
+                for feature in ("rtt_ms", "packet_loss_pct")
+            }
+            for feature, valid_count in probe_coverage_by_vm[vm_id].items():
+                if row_count and valid_count == 0:
+                    issues.append(
+                        f"Session {session_id}, {vm_id} has no {feature} measurements."
+                    )
             if row_count < MIN_SAMPLES_PER_VM_SESSION:
                 issues.append(
                     f"Session {session_id}, {vm_id} has {row_count} samples; "
@@ -93,6 +111,7 @@ def validate_collection(csv_path: str | Path) -> dict[str, Any]:
         session_summaries[str(session_id)] = {
             "label": str(session_frame["label"].iloc[0]),
             "rows_by_vm": rows_by_vm,
+            "probe_coverage_by_vm": probe_coverage_by_vm,
         }
 
     split_coverage: dict[str, list[str]] = {}

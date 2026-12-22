@@ -13,6 +13,8 @@ Tên cột và đơn vị dưới đây phản ánh các xác nhận của Linh:
 | `cpu_pct` | Số, % | Feature | CPU utilization |
 | `load_1m` | Số, load average | Feature | Load trung bình 1 phút; không thay thế `cpu_pct` |
 | `memory_available_mib` | Số, MiB | Feature | Bộ nhớ khả dụng |
+| `rtt_ms` | Số, ms | Feature | RTT trung bình của các ping nhận được trong cửa sổ một giây; không có phản hồi thì để trống |
+| `packet_loss_pct` | Số, % | Feature | Tỷ lệ ping mất trong cửa sổ một giây, từ 0 đến 100 |
 | `rx_bytes_per_second`, `tx_bytes_per_second` | Số, byte/s | Feature | Tốc độ nhận/gửi từ delta counter và elapsed seconds |
 | `rx_packets_per_second`, `tx_packets_per_second` | Số, packet/s | Feature | Tốc độ packet; VM2 không có counter nguồn |
 
@@ -22,6 +24,7 @@ Feature máy không thu thập được để trống (`null`/NaN), **không đi
 
 - **VM1 và VM3:** `load1` → `load_1m`; `mem_available_kb / 1024` → `memory_available_mib`; counter `/proc/net/dev` → delta/thời gian thành byte/s và packet/s; không có `cpu_pct`.
 - **VM2:** `cpu_pct` giữ nguyên; `available_memory_mb` → `memory_available_mib` (đơn vị MiB đã xác nhận); counter tổng Windows → delta/thời gian thành byte/s; không có `load_1m` và packet counter.
+- **Kali lab probe:** `tools/collect_kali_probe.py` gửi 5 ping/giây qua interface chỉ định; mỗi cửa sổ một giây ghi RTT trung bình các phản hồi và phần trăm probe mất. CSV probe ghép vào telemetry cùng `session_id` theo timestamp gần nhất, với giới hạn sai lệch tối thiểu một giây hoặc nửa tổng chu kỳ lấy mẫu.
 - Rate được tính riêng theo thời gian trong từng session, không lấy delta qua ranh giới session. Counter giảm là reset: interval đó để trống và được đếm trong summary, không tạo rate âm.
 
 ## Session và nhãn
@@ -46,8 +49,8 @@ Validator collection gate (các capture riêng hiện tại dự kiến chưa đ
 .\.venv\Scripts\python.exe tools\validate_collection.py --csv data\labeled.csv
 ```
 
-Gate đạt khi mỗi nhãn có ít nhất 7 session, mỗi session có ít nhất 120 mẫu từ từng VM, session chỉ có một nhãn, timestamp các VM giao nhau và mọi nhãn có mặt trong train/validation/test. Lệnh trả mã `0` khi đạt, mã `2` khi chưa đạt. `validate-data` vẫn dùng để kiểm tra điều kiện huấn luyện cơ bản.
+Gate đạt khi mỗi nhãn có ít nhất 7 session, mỗi session có ít nhất 120 mẫu từ từng VM, session chỉ có một nhãn, timestamp các VM giao nhau, mỗi VM/session có RTT và packet loss, và mọi nhãn có mặt trong train/validation/test. Lệnh trả mã `0` khi đạt, mã `2` khi chưa đạt. `validate-data` vẫn dùng để kiểm tra điều kiện huấn luyện cơ bản.
 
 ## Tình trạng dữ liệu hiện có
 
-Sáu capture hiện có (`normal_01` và `normal_02`, một capture cho mỗi VM mỗi lần thu) đều có 120 mẫu và nhãn `Normal`; chúng được gán sáu session riêng. Không capture nào có đủ ba VM, và các timestamp không tạo khoảng giao nhau của cả ba máy trong mỗi lần thu. Collection gate vẫn chưa đạt: `Normal` có 6 session thay vì 7, các session thiếu hai VM, và ba nhãn còn lại chưa có dữ liệu. Không huấn luyện.
+Sáu capture hiện có (`normal_01` và `normal_02`, một capture cho mỗi VM mỗi lần thu) đều có 120 mẫu và nhãn `Normal`; chúng được gán sáu session riêng, chưa có RTT/packet loss. Không capture nào có đủ ba VM, và các timestamp không tạo khoảng giao nhau của cả ba máy trong mỗi lần thu. Collection gate vẫn chưa đạt: `Normal` có 6 session thay vì 7, các session thiếu hai VM và probe features, và ba nhãn còn lại chưa có dữ liệu. Không huấn luyện.

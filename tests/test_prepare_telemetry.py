@@ -166,6 +166,146 @@ class TelemetryPreparationTests(unittest.TestCase):
                 summary["counter_resets"]["normal_01_vm1.csv"]["rx_bytes"], 1
             )
 
+    def test_probe_features_are_joined_by_session_and_nearest_timestamp(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "isp_degradation_01_vm1.csv"
+            source_columns = [
+                "timestamp_utc",
+                "session_id",
+                "label",
+                "rx_bytes",
+                "rx_packets",
+                "tx_bytes",
+                "tx_packets",
+                "load1",
+                "mem_available_kb",
+            ]
+            self.write_csv(
+                source,
+                source_columns,
+                [
+                    {
+                        "timestamp_utc": "2026-12-22T13:33:01Z",
+                        "session_id": "isp_degradation_01",
+                        "label": "ISP_Degradation",
+                        "rx_bytes": 100,
+                        "rx_packets": 10,
+                        "tx_bytes": 100,
+                        "tx_packets": 10,
+                        "load1": 0,
+                        "mem_available_kb": 1024,
+                    },
+                    {
+                        "timestamp_utc": "2026-12-22T13:33:02Z",
+                        "session_id": "isp_degradation_01",
+                        "label": "ISP_Degradation",
+                        "rx_bytes": 110,
+                        "rx_packets": 11,
+                        "tx_bytes": 110,
+                        "tx_packets": 11,
+                        "load1": 0,
+                        "mem_available_kb": 1024,
+                    },
+                ],
+            )
+            probe = root / "isp_degradation_01_probe.csv"
+            self.write_csv(
+                probe,
+                [
+                    "timestamp_utc",
+                    "session_id",
+                    "label",
+                    "rtt_ms",
+                    "packet_loss_pct",
+                ],
+                [
+                    {
+                        "timestamp_utc": "2026-12-22T13:33:00.500Z",
+                        "session_id": "isp_degradation_01",
+                        "label": "ISP_Degradation",
+                        "rtt_ms": 12.5,
+                        "packet_loss_pct": 20,
+                    },
+                    {
+                        "timestamp_utc": "2026-12-22T13:33:01.500Z",
+                        "session_id": "isp_degradation_01",
+                        "label": "ISP_Degradation",
+                        "rtt_ms": 35,
+                        "packet_loss_pct": 40,
+                    },
+                ],
+            )
+
+            output = root / "labeled.csv"
+            prepare_telemetry([source], output, probe_paths=[probe])
+            result = pd.read_csv(output)
+
+            self.assertEqual(result["rtt_ms"].tolist(), [12.5, 35])
+            self.assertEqual(result["packet_loss_pct"].tolist(), [20, 40])
+
+    def test_existing_legacy_dataset_is_preserved_with_new_features_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "isp_degradation_01_vm1.csv"
+            self.write_csv(
+                source,
+                [
+                    "timestamp_utc",
+                    "session_id",
+                    "label",
+                    "rx_bytes",
+                    "rx_packets",
+                    "tx_bytes",
+                    "tx_packets",
+                    "load1",
+                    "mem_available_kb",
+                ],
+                {
+                    "timestamp_utc": "2026-12-22T13:33:00Z",
+                    "session_id": "isp_degradation_01",
+                    "label": "ISP_Degradation",
+                    "rx_bytes": 1,
+                    "rx_packets": 1,
+                    "tx_bytes": 1,
+                    "tx_packets": 1,
+                    "load1": 0,
+                    "mem_available_kb": 1024,
+                },
+            )
+            existing = root / "existing.csv"
+            pd.DataFrame(
+                [
+                    {
+                        column: (
+                            "2026-12-22T13:32:00Z"
+                            if column == "timestamp_utc"
+                            else "normal_02_VM1"
+                            if column == "session_id"
+                            else "VM1"
+                            if column == "vm_id"
+                            else "Normal"
+                            if column == "label"
+                            else 1
+                            if column == "memory_available_mib"
+                            else None
+                        )
+                        for column in CANONICAL_TELEMETRY_COLUMNS
+                        if column not in {"rtt_ms", "packet_loss_pct"}
+                    }
+                ]
+            ).to_csv(existing, index=False)
+
+            output = root / "combined.csv"
+            prepare_telemetry([source], output, existing_path=existing)
+            result = pd.read_csv(output)
+            previous_rows = result[result["session_id"] == "normal_02_VM1"]
+
+            self.assertEqual(len(previous_rows), 1)
+            self.assertTrue(previous_rows["rtt_ms"].isna().all())
+            self.assertTrue(previous_rows["packet_loss_pct"].isna().all())
+            self.assertIn("isp_degradation_01", set(result["session_id"]))
+
     def test_prepare_rejects_unmapped_source_columns(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

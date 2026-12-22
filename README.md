@@ -38,6 +38,8 @@ Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn v
 | `cpu_pct` | số, % | Mức sử dụng CPU; không suy ra từ `load1` |
 | `load_1m` | số, load average | Load trung bình 1 phút; không tương đương phần trăm CPU |
 | `memory_available_mib` | số, MiB | Dung lượng bộ nhớ khả dụng |
+| `rtt_ms` | số, ms | RTT trung bình các ping nhận được trong cửa sổ một giây; không có phản hồi thì để trống |
+| `packet_loss_pct` | số, % | Tỷ lệ ping mất trong cửa sổ một giây, từ 0 đến 100 |
 | `rx_bytes_per_second` / `tx_bytes_per_second` | số, byte/s | Tốc độ byte tính từ delta counter và thời gian thực |
 | `rx_packets_per_second` / `tx_packets_per_second` | số, packet/s | Tốc độ packet; VM2 không thu packet counter nên để trống |
 
@@ -59,10 +61,34 @@ Chuẩn hóa các CSV nguồn vào bản sao theo schema chung:
   --output data\labeled.csv
 ```
 
+Thu RTT và packet loss từ Kali theo interface lab. Collector gửi 5 ping mỗi giây, tổng hợp RTT trung bình và loss theo cửa sổ một giây; `--interface` buộc ping đi qua NIC lab. Chạy collector đồng thời với các collector VM, cùng `session_id` và `label`:
+
+```bash
+python3 tools/collect_kali_probe.py \
+  --interface eth0 \
+  --target 192.168.10.10 \
+  --session-id isp_degradation_01 \
+  --label ISP_Degradation \
+  --duration-seconds 120 \
+  --output data/isp_degradation_01_probe.csv
+```
+
+Sau khi chép probe CSV và ba CSV telemetry VM vào workspace, ghép probe theo `session_id` và timestamp gần nhất. `--existing` giữ lại dữ liệu đã chuẩn hóa; xuất sang file mới để không ghi đè bản gốc. Ba CSV của một lần chạy phối hợp phải dùng chung session ID và không dùng `--separate-captures`:
+
+```powershell
+.\.venv\Scripts\python.exe tools\prepare_telemetry.py `
+  --existing data\labeled.csv `
+  --input C:\Users\Linh\Downloads\isp_degradation_01_vm1.csv `
+  --input C:\Users\Linh\Downloads\isp_degradation_01_vm2.csv `
+  --input C:\Users\Linh\Downloads\isp_degradation_01_vm3.csv `
+  --probe data\isp_degradation_01_probe.csv `
+  --output data\labeled_with_probe.csv
+```
+
 Kiểm tra collection gate trước khi train:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\validate_collection.py --csv data\labeled.csv
+.\.venv\Scripts\python.exe tools\validate_collection.py --csv data\labeled_with_probe.csv
 ```
 
 Kiểm tra mức sẵn sàng của tập dữ liệu trước khi huấn luyện. Báo cáo cho biết số mẫu từng lớp, nhãn thiếu/ngoài phạm vi, feature không phải số, giá trị thiếu và độ phủ từng split. Lệnh trả mã thoát khác 0 nếu dữ liệu chưa đủ phiên hoặc nhãn để huấn luyện.
