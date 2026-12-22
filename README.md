@@ -25,6 +25,26 @@ CSV cần có `timestamp`, `session_id`, `label` và ít nhất một cột tele
 
 Nếu tên cột thời gian trong CSV khác `timestamp` (ví dụ `timestamp_utc`), truyền tên cột qua `--time-column` cho cả `validate-data` và `train`.
 
+### Schema telemetry chung v1
+
+Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn vị và ý nghĩa để các VM có thể ghi dữ liệu nhất quán. CSV đã chuẩn hóa dùng các cột:
+
+| Cột | Kiểu / đơn vị | Ý nghĩa |
+| --- | --- | --- |
+| `timestamp_utc` | ISO 8601, UTC | Thời điểm lấy mẫu |
+| `session_id` | chuỗi | Mã duy nhất của một lần chạy kịch bản; dùng để chia tập và giữ các mẫu cùng lần chạy trong một split |
+| `vm_id` | chuỗi (`VM1`, `VM2`, `VM3`) | Máy phát sinh mẫu; metadata, không phải nhãn |
+| `label` | chuỗi enum | `Normal`, `ISP_Degradation`, `Bandwidth_Hog` hoặc `BruteForce_Scan` |
+| `cpu_pct` | số, % | Mức sử dụng CPU; không suy ra từ `load1` |
+| `load_1m` | số, load average | Load trung bình 1 phút; không tương đương phần trăm CPU |
+| `memory_available_mib` | số, MiB | Dung lượng bộ nhớ khả dụng |
+| `rx_bytes_counter` / `tx_bytes_counter` | số nguyên, byte | Bộ đếm byte nhận/gửi tại thời điểm lấy mẫu |
+| `rx_packets_counter` / `tx_packets_counter` | số nguyên, packet | Bộ đếm packet nhận/gửi tại thời điểm lấy mẫu |
+
+Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. Quy đổi từ các file hiện có: `timestamp_utc` giữ nguyên; `mem_available_kb` chia `1024` để ra MiB; `available_memory_mb` được hiểu là MiB theo đơn vị collector hiện tại; `load1` đổi thành `load_1m`; các trường `rx_*`/`tx_*` được đổi sang tên counter chung. Cần xác nhận collector của VM2 ghi `available_memory_mb` theo MiB trước khi gộp dữ liệu.
+
+`session_id` phải đại diện cho lần chạy kịch bản, không phải tên file hay tên VM. Các mẫu từ nhiều VM thuộc cùng lần chạy phải dùng cùng ID để tránh rò rỉ giữa train/test; mỗi lần chạy lặp lại phải có ID mới. `vm_id` ghi riêng máy phát sinh dữ liệu.
+
 Kiểm tra mức sẵn sàng của tập dữ liệu trước khi huấn luyện. Báo cáo cho biết số mẫu từng lớp, nhãn thiếu/ngoài phạm vi, feature không phải số, giá trị thiếu và độ phủ từng split. Lệnh trả mã thoát khác 0 nếu dữ liệu chưa đủ phiên hoặc nhãn để huấn luyện.
 
 ```powershell
