@@ -1,6 +1,6 @@
 # Schema dữ liệu chung — cần xác nhận ngữ nghĩa nguồn
 
-Danh sách cột và ngưỡng thu thập đã được chốt. Trước khi coi mapping là cuối cùng hoặc chuẩn hóa dữ liệu để huấn luyện, Linh cần xác nhận ba điểm về counter mạng, đơn vị memory VM2 và ý nghĩa session bên dưới. Dữ liệu gốc không bị ghi đè.
+Danh sách cột và ngưỡng thu thập đã được chốt. Linh đã xác nhận đơn vị memory VM2 và ý nghĩa session của ba file hiện tại; mapping counter mạng vẫn chờ xác nhận trước khi hoàn tất schema hoặc huấn luyện. Dữ liệu gốc không bị ghi đè.
 
 ## Cột chung
 
@@ -12,7 +12,7 @@ Danh sách cột và ngưỡng thu thập đã được chốt. Trước khi coi
 | `label` | Enum chuỗi | Có | `Normal`, `ISP_Degradation`, `Bandwidth_Hog`, `BruteForce_Scan` |
 | `cpu_pct` | Số, % | Feature | CPU utilization |
 | `load_1m` | Số, load average | Feature | Load trung bình 1 phút; không thay thế `cpu_pct` |
-| `memory_available_mib` | Số, MiB | Feature, mapping VM2 chờ xác nhận | Bộ nhớ khả dụng |
+| `memory_available_mib` | Số, MiB | Feature | Bộ nhớ khả dụng |
 | `rx_bytes_counter`, `tx_bytes_counter` | Số, byte | Counter thô; chưa chốt làm feature | Bộ đếm byte nhận/gửi |
 | `rx_packets_counter`, `tx_packets_counter` | Số, packet | Counter thô; chưa chốt làm feature | Bộ đếm packet nhận/gửi |
 
@@ -21,20 +21,18 @@ Feature máy không thu thập được để trống (`null`/NaN), **không đi
 ## Mapping hiện tại
 
 - **VM1 và VM3:** `load1` → `load_1m`; `mem_available_kb / 1024` → `memory_available_mib`; `rx_bytes`, `tx_bytes`, `rx_packets`, `tx_packets` → các cột counter chung; không có `cpu_pct`.
-- **VM2:** `cpu_pct` giữ nguyên; `available_memory_mb` chỉ được map trực tiếp sang MiB nếu Linh xác nhận đơn vị; `rx_bytes_total`, `tx_bytes_total` là counter Windows; không có `load_1m` và packet counter.
+- **VM2:** `cpu_pct` giữ nguyên; Linh xác nhận `available_memory_mb` là MiB; `rx_bytes_total`, `tx_bytes_total` là counter Windows; không có `load_1m` và packet counter.
 - **Counter mạng:** VM1/VM3 lấy từ `/proc/net/dev`; VM2 lấy counter tổng Windows. Không so sánh trực tiếp giá trị tích lũy giữa hệ điều hành. Sau khi xác nhận cùng nghĩa, tính delta theo thời gian thành byte/s và packet/s; phát hiện counter reset thay vì tạo delta âm.
 
 ## Session và nhãn
 
-`session_id` xác định một lần chạy kịch bản chung cho các VM; cùng lần chạy dùng chung ID, lần lặp lại dùng ID mới. `vm_id` là metadata, không phải feature. Mỗi session chỉ có một label trong bốn giá trị enum trên.
+`session_id` xác định một lần chạy kịch bản chung cho các VM; cùng lần chạy dùng chung ID, lần lặp lại dùng ID mới. Linh xác nhận ba file `normal_01` hiện tại là ba lần thu riêng, nên mỗi capture cần ID riêng (ví dụ `normal_01_vm1`, `normal_01_vm2`, `normal_01_vm3`), không dùng chung `normal_01`. `vm_id` là metadata, không phải feature. Mỗi session chỉ có một label trong bốn giá trị enum trên.
 
 ### Cần Linh xác nhận trước khi gộp hoặc huấn luyện
 
 1. VM1/VM3 lấy counter mạng từ `/proc/net/dev`, VM2 lấy counter tổng Windows. Xác nhận chúng cùng ngữ nghĩa và chọn biểu diễn feature so sánh được (khuyến nghị delta theo thời gian thành byte/s; packet/s chỉ khi có counter packet tương ứng). Counter reset phải được phát hiện, không chuyển thành delta âm.
-2. Xác nhận `available_memory_mb` của VM2 thực sự là MiB trước khi map sang `memory_available_mib`; nếu là MB thập phân cần đổi đơn vị.
-3. Xác nhận ba file cùng ghi `normal_01` là một lần chạy phối hợp hay ba lần thu riêng. Chỉ gán chung `session_id` khi cùng một kịch bản phối hợp; nếu thu riêng, mỗi capture/run cần ID riêng. Ba file hiện không có khoảng timestamp giao nhau.
 
-Cho tới khi có xác nhận, mapping/chuẩn hóa hiện tại chỉ là tạm; không coi `data\labeled.csv` hiện có là dữ liệu thực nghiệm chính thức, không gộp lại, huấn luyện hoặc thu thêm phiên theo các feature này.
+Linh đã xác nhận `available_memory_mb` của VM2 là MiB và ba file `normal_01` là ba lần thu riêng. Ba capture không tạo session đủ ba VM; ngoài ra các khoảng timestamp không giao nhau giữa cả ba máy. Cho tới khi counter được chốt, `data\labeled.csv` hiện tại (đang gán chung `normal_01`) vẫn chỉ là bản tạm; không gộp lại hoặc huấn luyện.
 
 Ngưỡng thu thập/evaluation gate: **7 session độc lập cho mỗi nhãn**, **ít nhất 120 mẫu cho mỗi VM trong mỗi session**, đủ cả ba VM trong mỗi session, và timestamp của các VM có khoảng giao nhau. Tổng mục tiêu là 28 session. Với split thời gian hiện tại, 28 session tạo 19 train / 4 validation / 5 test; mỗi nhãn phải xuất hiện trong cả ba split. Đây là ngưỡng vận hành để có độ phủ lớp trong từng split, không phải bảo đảm chất lượng thống kê.
 
@@ -56,4 +54,4 @@ Gate đạt khi mỗi nhãn có ít nhất 7 session, mỗi session có ít nh�
 
 ## Tình trạng dữ liệu hiện có
 
-Ba file hiện tại đều chỉ có nhãn `Normal` và cùng giá trị tên `normal_01`, nhưng chưa xác nhận đây là một lần chạy chung hay ba lần thu riêng. Các khoảng timestamp không giao nhau; dù cách gán session nào được xác nhận, collection gate hiện tại vẫn chưa đạt. Dữ liệu này không đủ lớp/phiên để huấn luyện.
+Ba file hiện tại đều chỉ có nhãn `Normal` và cùng giá trị tên `normal_01`, nhưng Linh xác nhận đây là ba lần thu riêng. Mỗi capture cần session ID riêng; với cách chia đó, không capture nào có đủ ba VM theo gate. Thời gian VM1 cũng không giao với VM2/VM3. Dữ liệu hiện tại không đủ lớp/phiên để huấn luyện.

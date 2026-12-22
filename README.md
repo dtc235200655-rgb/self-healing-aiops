@@ -37,15 +37,15 @@ Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn v
 | `label` | chuỗi enum | `Normal`, `ISP_Degradation`, `Bandwidth_Hog` hoặc `BruteForce_Scan` |
 | `cpu_pct` | số, % | Mức sử dụng CPU; không suy ra từ `load1` |
 | `load_1m` | số, load average | Load trung bình 1 phút; không tương đương phần trăm CPU |
-| `memory_available_mib` | số, MiB | Dung lượng bộ nhớ khả dụng; cách đổi từ VM2 đang chờ xác nhận |
+| `memory_available_mib` | số, MiB | Dung lượng bộ nhớ khả dụng |
 | `rx_bytes_counter` / `tx_bytes_counter` | số nguyên, byte | Counter tích lũy; chưa dùng trực tiếp làm feature so sánh |
 | `rx_packets_counter` / `tx_packets_counter` | số nguyên, packet | Counter tích lũy; hiện chỉ VM1/VM3 có |
 
-Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. `mem_available_kb` của VM1/VM3 chia `1024` để ra MiB. Chưa đổi `available_memory_mb` của VM2 sang MiB cho tới khi xác nhận đơn vị. Counter `/proc/net/dev` từ VM1/VM3 và counter tổng Windows từ VM2 chưa được xác nhận cùng nghĩa; nếu xác nhận tương đương, nên chuyển thành delta theo thời gian (byte/s, packet/s) và xử lý counter reset tường minh.
+Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. `mem_available_kb` của VM1/VM3 chia `1024` để ra MiB; Linh đã xác nhận `available_memory_mb` của VM2 là MiB. Counter `/proc/net/dev` từ VM1/VM3 và counter tổng Windows từ VM2 chưa được xác nhận cùng nghĩa; nếu xác nhận tương đương, nên chuyển thành delta theo thời gian (byte/s, packet/s) và xử lý counter reset tường minh.
 
-`session_id` phải đại diện đúng cho lần chạy thực tế; chưa xác nhận ba file `normal_01` là một lần chạy phối hợp hay ba lần thu riêng, vì vậy không mặc định dùng chung ID. `vm_id` là metadata, không phải feature. Collection gate đang cấu hình 7 session độc lập/nhãn và tối thiểu 120 mẫu/VM/session; yêu cầu đủ cả ba VM, timestamp giao nhau và mọi nhãn xuất hiện trong từng split.
+Linh xác nhận ba file `normal_01` là ba lần thu riêng; mỗi file/capture cần một `session_id` riêng (ví dụ `normal_01_vm1`, `normal_01_vm2`, `normal_01_vm3`), không dùng chung ID. `vm_id` là metadata, không phải feature. Collection gate đang cấu hình 7 session độc lập/nhãn và tối thiểu 120 mẫu/VM/session; một session đạt gate cần đủ cả ba VM, timestamp giao nhau và mọi nhãn xuất hiện trong từng split.
 
-**Chờ Linh xác nhận trước khi chuẩn hóa/gộp lại hoặc huấn luyện:** (1) counter mạng VM1/VM3 và VM2 có cùng ngữ nghĩa không, và có dùng delta theo thời gian làm feature không; (2) `available_memory_mb` của VM2 là MB thập phân hay MiB; (3) ba file `normal_01` là một phiên phối hợp hay ba phiên thu riêng. Tập `data\labeled.csv` hiện có chỉ là bản chuẩn hóa tạm theo giả định cũ, không dùng làm thực nghiệm chính thức. Không train/thu thêm phiên cho tới khi mapping được chốt.
+**Còn chờ xác nhận trước khi chuẩn hóa/gộp lại hoặc huấn luyện:** counter mạng VM1/VM3 và VM2 có cùng ngữ nghĩa không, và có thống nhất dùng delta theo thời gian làm feature không. Tập `data\labeled.csv` hiện có vẫn dùng chung `normal_01` cho cả ba capture nên không phản ánh xác nhận session mới; đây là bản tạm, không dùng làm thực nghiệm chính thức. Các capture này cũng không tạo một session đủ ba VM theo collection gate.
 
 Sau khi xác nhận ba điểm trên, có thể chuẩn hóa ba CSV nguồn vào bản sao theo schema chung:
 
