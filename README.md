@@ -4,18 +4,19 @@ MVP theo báo cáo: LightGBM đa lớp, `predict_proba`, giải thích SHAP top 
 
 ## Môi trường
 
-Khuyến nghị Python 3.14 stable. Cài thư viện:
+Khuyến nghị Python 3.14 stable. Python 3.15.0a5 hiện có trên máy là bản alpha; các wheel NumPy và Pydantic cài được nhưng không nạp được do không tương thích ABI. Tạo/cập nhật `.venv` bằng Python 3.14 và cài các phụ thuộc:
 
 ```powershell
-py -3.14 -m venv .venv314
-.\.venv314\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv314\Scripts\python.exe -m pip install -e .
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -e .
 ```
 
 Chạy kiểm thử:
 
 ```powershell
-.\.venv314\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
 ## Huấn luyện và đánh giá
