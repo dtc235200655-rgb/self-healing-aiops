@@ -80,9 +80,9 @@ Mapping đề xuất mặc định trong `configs/policy.yaml`:
 Chạy từng alert mẫu:
 
 ```powershell
-python -m self_healing_aiops.cli dry-run-alert --input samples\alerts\brute_force_high.json --audit data\alert_audit.jsonl
-python -m self_healing_aiops.cli dry-run-alert --input samples\alerts\bandwidth_hog_medium.json --audit data\alert_audit.jsonl
-python -m self_healing_aiops.cli dry-run-alert --input samples\alerts\isp_degradation_medium.json --audit data\alert_audit.jsonl
+.\.venv\Scripts\python.exe -m self_healing_aiops.cli dry-run-alert --input samples\alerts\brute_force_high.json --audit data\alert_audit.jsonl
+.\.venv\Scripts\python.exe -m self_healing_aiops.cli dry-run-alert --input samples\alerts\bandwidth_hog_medium.json --audit data\alert_audit.jsonl
+.\.venv\Scripts\python.exe -m self_healing_aiops.cli dry-run-alert --input samples\alerts\isp_degradation_medium.json --audit data\alert_audit.jsonl
 ```
 
 Output minh chứng đã chạy được lưu tại `samples\dry_run_outputs\`. Ví dụ:

@@ -1,5 +1,5 @@
 {
-  "evaluated_at": "2026-12-22T14:50:45.939624+00:00",
+  "evaluated_at": "2026-12-22T14:52:46.810264+00:00",
   "scenario_id": "BF-02",
   "alert_timestamp": "2026-12-22T14:00:00Z",
   "label": "BruteForce_Scan",

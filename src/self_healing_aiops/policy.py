@@ -73,6 +73,10 @@ def recommend_alert_action(
 
     label = alert["label"]
     severity = alert["severity"]
+    try:
+        datetime.fromisoformat(alert["timestamp"].replace("Z", "+00:00"))
+    except ValueError as error:
+        raise PolicyError("Alert timestamp must be ISO 8601.") from error
     severity_actions = policy["alert_recommendations"].get(label)
     if severity_actions is None:
         raise PolicyError(f"No alert recommendations are configured for {label}.")

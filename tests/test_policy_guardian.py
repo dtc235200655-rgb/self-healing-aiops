@@ -104,6 +104,22 @@ class PolicyAndGuardianTests(unittest.TestCase):
                     Path(directory) / "alert_audit.jsonl",
                 )
 
+    def test_alert_dry_run_rejects_invalid_timestamp(self) -> None:
+        project_root = Path(__file__).resolve().parents[1]
+        policy = load_policy(project_root / "configs" / "policy.yaml")
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(PolicyError, "ISO 8601"):
+                dry_run_alert(
+                    {
+                        "scenario_id": "test-03",
+                        "timestamp": "not-a-timestamp",
+                        "label": "BruteForce_Scan",
+                        "severity": "High",
+                    },
+                    policy,
+                    Path(directory) / "alert_audit.jsonl",
+                )
+
     def test_policy_rejects_unapproved_action(self) -> None:
         approved, _ = check_action(
             POLICY, "BruteForce_Scan", "arbitrary_command"
