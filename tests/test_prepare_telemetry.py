@@ -166,6 +166,53 @@ class TelemetryPreparationTests(unittest.TestCase):
                 summary["counter_resets"]["normal_01_vm1.csv"]["rx_bytes"], 1
             )
 
+    def test_vm2_rx_only_export_maps_counter_and_leaves_uncollected_metrics_missing(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "bw_BW_007_VM2.csv"
+            self.write_csv(
+                source,
+                [
+                    "timestamp_utc",
+                    "session_id",
+                    "label",
+                    "bytes_received_total",
+                    "bytes_received_delta",
+                    "rx_bps",
+                ],
+                [
+                    {
+                        "timestamp_utc": "2026-12-23T16:12:14Z",
+                        "session_id": "BW_007",
+                        "label": "Bandwidth_Hog",
+                        "bytes_received_total": 1000,
+                        "bytes_received_delta": 0,
+                        "rx_bps": 0,
+                    },
+                    {
+                        "timestamp_utc": "2026-12-23T16:12:15Z",
+                        "session_id": "BW_007",
+                        "label": "Bandwidth_Hog",
+                        "bytes_received_total": 1200,
+                        "bytes_received_delta": 200,
+                        "rx_bps": 1600,
+                    },
+                ],
+            )
+
+            output = root / "labeled.csv"
+            prepare_telemetry([source], output)
+            result = pd.read_csv(output)
+
+            self.assertEqual(result["vm_id"].tolist(), ["VM2", "VM2"])
+            self.assertTrue(result["cpu_pct"].isna().all())
+            self.assertTrue(result["memory_available_mib"].isna().all())
+            self.assertTrue(pd.isna(result.loc[0, "rx_bytes_per_second"]))
+            self.assertEqual(result.loc[1, "rx_bytes_per_second"], 200)
+            self.assertTrue(result["tx_bytes_per_second"].isna().all())
+
     def test_probe_features_are_joined_by_session_and_nearest_timestamp(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

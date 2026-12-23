@@ -44,6 +44,14 @@ WINDOWS_COLUMNS = {
     "rx_bytes_total",
     "tx_bytes_total",
 }
+WINDOWS_RX_ONLY_COLUMNS = {
+    "timestamp_utc",
+    "session_id",
+    "label",
+    "bytes_received_total",
+    "bytes_received_delta",
+    "rx_bps",
+}
 
 
 def _vm_id(path: Path) -> str:
@@ -250,16 +258,27 @@ def normalize_source(
     source = Path(path)
     vm_id = _vm_id(source)
     frame = pd.read_csv(source, encoding="utf-8-sig")
-    expected_columns = WINDOWS_COLUMNS if vm_id == "VM2" else LINUX_COLUMNS
-    missing = expected_columns - set(frame.columns)
-    extra = set(frame.columns) - expected_columns
-    if missing or extra:
-        details = []
-        if missing:
-            details.append(f"missing columns: {sorted(missing)}")
-        if extra:
-            details.append(f"unmapped columns: {sorted(extra)}")
-        raise ValueError(f"{source.name}: " + "; ".join(details))
+    source_columns = set(frame.columns)
+    vm2_rx_only_schema = (
+        vm_id == "VM2" and source_columns == WINDOWS_RX_ONLY_COLUMNS
+    )
+    if vm_id == "VM2":
+        if source_columns not in (WINDOWS_COLUMNS, WINDOWS_RX_ONLY_COLUMNS):
+            raise ValueError(
+                f"{source.name}: expected the full VM2 schema or the supported "
+                "RX-only schema; "
+                f"found columns: {sorted(source_columns)}"
+            )
+    else:
+        missing = LINUX_COLUMNS - source_columns
+        extra = source_columns - LINUX_COLUMNS
+        if missing or extra:
+            details = []
+            if missing:
+                details.append(f"missing columns: {sorted(missing)}")
+            if extra:
+                details.append(f"unmapped columns: {sorted(extra)}")
+            raise ValueError(f"{source.name}: " + "; ".join(details))
 
     for column in ("session_id", "label"):
         frame[column] = frame[column].astype("string").str.strip()
@@ -305,24 +324,32 @@ def normalize_source(
 
     source_counters: dict[str, tuple[str, pd.Series]] = {}
     if vm_id == "VM2":
-        cpu = _numeric(frame, "cpu_pct", source)
-        if ((cpu < 0) | (cpu > 100)).any():
-            raise ValueError(f"{source.name}: cpu_pct must be between 0 and 100.")
-        normalized["cpu_pct"] = cpu
-        memory = _numeric(frame, "available_memory_mb", source)
-        if (memory < 0).any():
-            raise ValueError(f"{source.name}: available_memory_mb cannot be negative.")
-        normalized["memory_available_mib"] = memory
-        source_counters = {
-            "rx_bytes_per_second": (
-                "rx_bytes_total",
-                _counter(frame, "rx_bytes_total", source),
-            ),
-            "tx_bytes_per_second": (
-                "tx_bytes_total",
-                _counter(frame, "tx_bytes_total", source),
-            ),
-        }
+        if vm2_rx_only_schema:
+            source_counters = {
+                "rx_bytes_per_second": (
+                    "bytes_received_total",
+                    _counter(frame, "bytes_received_total", source),
+                )
+            }
+        else:
+            cpu = _numeric(frame, "cpu_pct", source)
+            if ((cpu < 0) | (cpu > 100)).any():
+                raise ValueError(f"{source.name}: cpu_pct must be between 0 and 100.")
+            normalized["cpu_pct"] = cpu
+            memory = _numeric(frame, "available_memory_mb", source)
+            if (memory < 0).any():
+                raise ValueError(f"{source.name}: available_memory_mb cannot be negative.")
+            normalized["memory_available_mib"] = memory
+            source_counters = {
+                "rx_bytes_per_second": (
+                    "rx_bytes_total",
+                    _counter(frame, "rx_bytes_total", source),
+                ),
+                "tx_bytes_per_second": (
+                    "tx_bytes_total",
+                    _counter(frame, "tx_bytes_total", source),
+                ),
+            }
     else:
         load = _numeric(frame, "load1", source)
         if (load < 0).any():

@@ -45,6 +45,8 @@ Schema là hợp đồng quy định tên trường, kiểu dữ liệu, đơn v
 
 Metric VM không thu thập được phải để trống (`null`/NaN), không điền `0` và không tự tạo giá trị. `mem_available_kb` của VM1/VM3 chia `1024` để ra MiB; Linh xác nhận `available_memory_mb` của VM2 là MiB. Linh cũng xác nhận counter mạng Linux/Windows cùng ngữ nghĩa; normalizer chuyển delta counter chia cho elapsed seconds thành rate. Mẫu đầu tiên của mỗi session và khoảng có counter reset được để trống; reset được báo trong summary.
 
+VM2 cũng chấp nhận export RX-only gồm `bytes_received_total`, `bytes_received_delta` và `rx_bps`. Normalizer tính `rx_bytes_per_second` từ counter tổng `bytes_received_total`; `bytes_received_delta` và `rx_bps` không được dùng làm feature. Các metric CPU, memory và TX không có trong export sẽ để trống, không suy diễn.
+
 Linh xác nhận từng file `normal_01` và `normal_02` là capture riêng; mỗi capture cần một `session_id` riêng. Dùng `--separate-captures` để tạo ID riêng, không gộp các VM thành session phối hợp. `vm_id` là metadata, không phải feature. Collection gate đang cấu hình 7 session độc lập/nhãn và tối thiểu 120 mẫu/VM/session; một session đạt gate cần đủ cả ba VM, timestamp giao nhau và mọi nhãn xuất hiện trong từng split.
 
 Chuẩn hóa các CSV nguồn vào bản sao theo schema chung:
