@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 
 from self_healing_aiops.dataset import split_sessions, validate_dataset
+from self_healing_aiops.ml import train_model
 
 
 class DatasetValidationTests(unittest.TestCase):
@@ -123,6 +124,34 @@ class DatasetValidationTests(unittest.TestCase):
         self.assertFalse(train & validation)
         self.assertFalse(train & test)
         self.assertFalse(validation & test)
+
+    def test_training_rejects_dataset_without_two_training_labels(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "normal-only.csv"
+            artifact = Path(directory) / "model.joblib"
+            with path.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(
+                    stream,
+                    fieldnames=["timestamp", "session_id", "label", "cpu_percent"],
+                )
+                writer.writeheader()
+                for session_index in range(4):
+                    writer.writerow(
+                        {
+                            "timestamp": f"2026-01-{session_index + 1:02d}T00:00:00Z",
+                            "session_id": f"normal-{session_index}",
+                            "label": "Normal",
+                            "cpu_percent": session_index * 10,
+                        }
+                    )
+
+            with self.assertRaisesRegex(
+                ValueError,
+                "Dataset is not trainable",
+            ):
+                train_model(path, artifact)
+
+            self.assertFalse(artifact.exists())
 
 
 if __name__ == "__main__":

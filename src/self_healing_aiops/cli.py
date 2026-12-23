@@ -52,9 +52,13 @@ def main() -> None:
             raise SystemExit(2)
         return
     if args.command == "train":
-        _write_json(
-            train_model(args.csv, args.artifact, time_column=args.time_column)
-        )
+        try:
+            _write_json(
+                train_model(args.csv, args.artifact, time_column=args.time_column)
+            )
+        except ValueError as error:
+            _write_json({"error": str(error), "trained": False})
+            raise SystemExit(2)
         return
     if args.command == "dry-run-alert":
         with Path(args.input).open(encoding="utf-8") as stream:

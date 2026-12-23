@@ -11,7 +11,7 @@ import shap
 from lightgbm import LGBMClassifier
 from sklearn.metrics import classification_report, confusion_matrix, f1_score
 
-from .dataset import load_labeled_csv, split_sessions
+from .dataset import load_labeled_csv, split_sessions, validate_dataset
 
 
 def _parse_timestamp(value: str) -> datetime:
@@ -28,6 +28,18 @@ def train_model(
     session_column: str = "session_id",
     time_column: str = "timestamp",
 ) -> dict[str, Any]:
+    readiness = validate_dataset(
+        csv_path,
+        label_column=label_column,
+        session_column=session_column,
+        time_column=time_column,
+    )
+    if not readiness["trainable"]:
+        raise ValueError(
+            "Dataset is not trainable. "
+            + " ".join(readiness["warnings"])
+        )
+
     frame, feature_columns, _ = load_labeled_csv(
         csv_path, label_column, session_column, time_column
     )
