@@ -105,6 +105,8 @@ self-healing-aiops validate-data --csv data\labeled.csv
 self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.joblib
 ```
 
+For an exploratory model when the full four-label dataset is not ready, `--pilot` permits training on labels observed in the training split. Save it under a separate artifact name; the report lists labels missing from training/evaluation. A pilot artifact is not a substitute for the complete four-class model.
+
 ```powershell
 self-healing-aiops validate-data --csv data\telemetry.csv --time-column timestamp_utc
 ```

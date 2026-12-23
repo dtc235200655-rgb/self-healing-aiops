@@ -27,6 +27,7 @@ def train_model(
     label_column: str = "label",
     session_column: str = "session_id",
     time_column: str = "timestamp",
+    pilot: bool = False,
 ) -> dict[str, Any]:
     readiness = validate_dataset(
         csv_path,
@@ -34,10 +35,15 @@ def train_model(
         session_column=session_column,
         time_column=time_column,
     )
-    if not readiness["trainable"]:
+    if not readiness["trainable"] and not pilot:
         raise ValueError(
             "Dataset is not trainable. "
             + " ".join(readiness["warnings"])
+        )
+    if not readiness["split_counts"]:
+        raise ValueError(
+            "Pilot training still requires at least 4 distinct sessions "
+            "for non-empty train/validation/test splits."
         )
 
     frame, feature_columns, _ = load_labeled_csv(
@@ -54,6 +60,8 @@ def train_model(
     test = frame[frame[session_column].isin(test_sessions)]
     if train[label_column].nunique() < 2:
         raise ValueError("Training sessions contain fewer than two labels.")
+    if validation.empty or test.empty:
+        raise ValueError("Training requires non-empty validation and test splits.")
 
     model = LGBMClassifier(
         objective="multiclass",
@@ -64,11 +72,13 @@ def train_model(
     )
     model.fit(train[feature_columns], train[label_column])
     predictions = model.predict(test[feature_columns])
-    labels = sorted(frame[label_column].astype(str).unique())
+    trained_labels = sorted(train[label_column].astype(str).unique())
+    test_labels = sorted(test[label_column].astype(str).unique())
+    evaluation_labels = sorted(set(trained_labels) | set(test_labels))
     report = classification_report(
         test[label_column],
         predictions,
-        labels=labels,
+        labels=evaluation_labels,
         output_dict=True,
         zero_division=0,
     )
@@ -77,16 +87,26 @@ def train_model(
             f1_score(
                 test[label_column],
                 predictions,
-                labels=labels,
+                labels=evaluation_labels,
                 average="macro",
                 zero_division=0,
             )
         ),
         "per_class": report,
         "confusion_matrix": confusion_matrix(
-            test[label_column], predictions, labels=labels
+            test[label_column], predictions, labels=evaluation_labels
         ).tolist(),
-        "class_labels": labels,
+        "class_labels": trained_labels,
+        "evaluation_labels": evaluation_labels,
+        "test_labels": test_labels,
+        "training_labels_without_test_samples": sorted(
+            set(trained_labels) - set(test_labels)
+        ),
+        "test_labels_not_seen_in_training": sorted(
+            set(test_labels) - set(trained_labels)
+        ),
+        "missing_expected_labels": readiness["missing_expected_labels"],
+        "training_mode": "pilot" if pilot else "full",
         "test_sample_count": int(len(test)),
         "test_samples_by_class": {
             str(label): int(count)
@@ -98,7 +118,12 @@ def train_model(
         "validation_sample_count": int(len(validation)),
         "feature_columns": feature_columns,
     }
-    artifact = {"model": model, "feature_columns": feature_columns}
+    artifact = {
+        "model": model,
+        "feature_columns": feature_columns,
+        "training_mode": "pilot" if pilot else "full",
+        "trained_labels": trained_labels,
+    }
     artifact_file = Path(artifact_path)
     artifact_file.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(artifact, artifact_file)

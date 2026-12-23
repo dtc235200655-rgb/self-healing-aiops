@@ -21,6 +21,11 @@ def main() -> None:
     train.add_argument("--csv", required=True)
     train.add_argument("--artifact", default="models/anomaly_model.joblib")
     train.add_argument("--time-column", default="timestamp")
+    train.add_argument(
+        "--pilot",
+        action="store_true",
+        help="Train an exploratory model using observed training labels only.",
+    )
 
     validate = commands.add_parser(
         "validate-data", help="Check CSV labels, sessions, features and split coverage."
@@ -54,7 +59,12 @@ def main() -> None:
     if args.command == "train":
         try:
             _write_json(
-                train_model(args.csv, args.artifact, time_column=args.time_column)
+                train_model(
+                    args.csv,
+                    args.artifact,
+                    time_column=args.time_column,
+                    pilot=args.pilot,
+                )
             )
         except ValueError as error:
             _write_json({"error": str(error), "trained": False})

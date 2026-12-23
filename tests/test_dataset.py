@@ -160,6 +160,56 @@ class DatasetValidationTests(unittest.TestCase):
 
             self.assertFalse(artifact.exists())
 
+    def test_pilot_training_saves_only_labels_seen_in_training_sessions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "pilot.csv"
+            artifact = Path(directory) / "pilot.joblib"
+            rows = [
+                ("normal-1", "Normal", 10),
+                ("isp-1", "ISP_Degradation", 80),
+                ("normal-2", "Normal", 12),
+                ("bandwidth-1", "Bandwidth_Hog", 95),
+                ("normal-3", "Normal", 11),
+                ("isp-2", "ISP_Degradation", 75),
+            ]
+            with path.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(
+                    stream,
+                    fieldnames=["timestamp", "session_id", "label", "cpu_percent"],
+                )
+                writer.writeheader()
+                for session_index, (session_id, label, cpu) in enumerate(rows):
+                    writer.writerow(
+                        {
+                            "timestamp": f"2026-01-{session_index + 1:02d}T00:00:00Z",
+                            "session_id": session_id,
+                            "label": label,
+                            "cpu_percent": cpu,
+                        }
+                    )
+
+            metrics = train_model(path, artifact, pilot=True)
+
+            self.assertTrue(artifact.exists())
+            self.assertEqual(metrics["training_mode"], "pilot")
+            self.assertEqual(
+                set(metrics["class_labels"]),
+                {"Normal", "ISP_Degradation", "Bandwidth_Hog"},
+            )
+            self.assertEqual(metrics["missing_expected_labels"], ["BruteForce_Scan"])
+            self.assertEqual(
+                metrics["training_labels_without_test_samples"],
+                ["Bandwidth_Hog"],
+            )
+            self.assertEqual(
+                set(metrics["evaluation_labels"]),
+                {"Normal", "ISP_Degradation", "Bandwidth_Hog"},
+            )
+            self.assertEqual(
+                sum(sum(row) for row in metrics["confusion_matrix"]),
+                metrics["test_sample_count"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
