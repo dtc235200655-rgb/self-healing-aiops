@@ -47,7 +47,7 @@ def train_model(
         raise ValueError("Training requires at least two observed labels.")
 
     train_sessions, validation_sessions, test_sessions = split_sessions(
-        frame, session_column, time_column
+        frame, session_column, time_column, label_column
     )
     train = frame[frame[session_column].isin(train_sessions)]
     validation = frame[frame[session_column].isin(validation_sessions)]

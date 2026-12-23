@@ -36,21 +36,26 @@ class DatasetValidationTests(unittest.TestCase):
     def test_validation_reports_class_counts_and_session_splits(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "data.csv"
-            self.write_csv(path, 8)
+            self.write_csv(path, 16)
             report = validate_dataset(path)
             self.assertTrue(report["trainable"])
-            self.assertEqual(report["usable_rows"], 8)
-            self.assertEqual(report["session_count"], 8)
+            self.assertEqual(report["usable_rows"], 16)
+            self.assertEqual(report["session_count"], 16)
             self.assertEqual(
                 set(report["class_counts"]),
                 {"Normal", "ISP_Degradation", "Bandwidth_Hog", "BruteForce_Scan"},
             )
+            for split in report["split_counts"].values():
+                self.assertEqual(
+                    set(split["samples_by_class"]),
+                    {"Normal", "ISP_Degradation", "Bandwidth_Hog", "BruteForce_Scan"},
+                )
             self.assertEqual(
                 sum(
                     split["session_count"]
                     for split in report["split_counts"].values()
                 ),
-                8,
+                16,
             )
 
     def test_validation_blocks_too_few_sessions(self) -> None:
@@ -105,6 +110,7 @@ class DatasetValidationTests(unittest.TestCase):
         frame = pd.DataFrame(
             {
                 "session_id": ["a", "a", "b", "b", "c", "c", "d", "d"],
+                "label": ["Normal"] * 8,
                 "timestamp": pd.to_datetime(
                     [
                         "2026-01-01T00:00:00Z",
@@ -124,6 +130,7 @@ class DatasetValidationTests(unittest.TestCase):
         self.assertFalse(train & validation)
         self.assertFalse(train & test)
         self.assertFalse(validation & test)
+        self.assertEqual((len(train), len(validation), len(test)), (2, 1, 1))
 
     def test_training_rejects_dataset_without_two_training_labels(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

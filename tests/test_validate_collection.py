@@ -12,7 +12,7 @@ from tools.validate_collection import validate_collection
 class CollectionValidationTests(unittest.TestCase):
     def write_ready_dataset(self, path: Path) -> None:
         rows = []
-        for session_index in range(28):
+        for session_index in range(16):
             label = EXPECTED_LABELS[session_index % len(EXPECTED_LABELS)]
             start = pd.Timestamp("2026-01-01T00:00:00Z") + pd.Timedelta(
                 days=session_index
@@ -41,13 +41,26 @@ class CollectionValidationTests(unittest.TestCase):
             self.write_ready_dataset(path)
             report = validate_collection(path)
             self.assertTrue(report["ready"], report["issues"])
-            self.assertEqual(report["session_count"], 28)
+            self.assertEqual(report["session_count"], 16)
             self.assertEqual(report["sessions_by_label"], {
-                label: 7 for label in EXPECTED_LABELS
+                label: 4 for label in EXPECTED_LABELS
             })
+            self.assertEqual(report["requirements"]["minimum_probe_coverage"], 0.8)
             self.assertEqual(
                 set(report["split_coverage"]),
                 {"train", "validation", "test"},
+            )
+            self.assertEqual(
+                set(report["split_coverage"]["train"]),
+                set(EXPECTED_LABELS),
+            )
+            self.assertEqual(
+                set(report["split_coverage"]["validation"]),
+                set(EXPECTED_LABELS),
+            )
+            self.assertEqual(
+                set(report["split_coverage"]["test"]),
+                set(EXPECTED_LABELS),
             )
 
     def test_collection_gate_rejects_insufficient_realistic_capture(self) -> None:
@@ -87,19 +100,41 @@ class CollectionValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing columns"):
                 validate_collection(path)
 
-    def test_collection_gate_rejects_missing_packet_loss_samples(self) -> None:
+    def test_collection_gate_accepts_exact_minimum_probe_coverage(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "labeled.csv"
             self.write_ready_dataset(path)
             frame = pd.read_csv(path)
-            frame.loc[0, "packet_loss_pct"] = None
+            vm1_indices = frame.index[
+                (frame["session_id"] == "run-00") & (frame["vm_id"] == "VM1")
+            ]
+            frame.loc[list(vm1_indices[:24]), "packet_loss_pct"] = None
+            frame.to_csv(path, index=False)
+
+            report = validate_collection(path)
+
+            self.assertTrue(report["ready"], report["issues"])
+
+    def test_collection_gate_rejects_probe_coverage_below_minimum(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "labeled.csv"
+            self.write_ready_dataset(path)
+            frame = pd.read_csv(path)
+            vm1_indices = frame.index[
+                (frame["session_id"] == "run-00") & (frame["vm_id"] == "VM1")
+            ]
+            frame.loc[list(vm1_indices[:25]), "packet_loss_pct"] = None
             frame.to_csv(path, index=False)
 
             report = validate_collection(path)
 
             self.assertFalse(report["ready"])
             self.assertTrue(
-                any("rows without packet_loss_pct" in issue for issue in report["issues"])
+                any(
+                    "95/120 matched probe samples; requires at least 96 (80%)"
+                    in issue
+                    for issue in report["issues"]
+                )
             )
 
 

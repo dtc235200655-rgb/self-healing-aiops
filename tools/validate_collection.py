@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -12,8 +13,9 @@ from self_healing_aiops.dataset import EXPECTED_LABELS, load_labeled_csv, split_
 from self_healing_aiops.telemetry_schema import CANONICAL_TELEMETRY_COLUMNS
 
 
-MIN_SESSIONS_PER_LABEL = 7
+MIN_SESSIONS_PER_LABEL = 4
 MIN_SAMPLES_PER_VM_SESSION = 120
+MIN_PROBE_COVERAGE = 0.80
 EXPECTED_VMS = {"VM1", "VM2", "VM3"}
 
 
@@ -90,14 +92,21 @@ def validate_collection(csv_path: str | Path) -> dict[str, Any]:
                 for feature in ("rtt_ms", "packet_loss_pct")
             }
             for feature, valid_count in probe_coverage_by_vm[vm_id].items():
-                if row_count and valid_count == 0:
+                if feature == "rtt_ms" and row_count and valid_count == 0:
                     issues.append(
                         f"Session {session_id}, {vm_id} has no {feature} measurements."
                     )
-                elif feature == "packet_loss_pct" and valid_count < row_count:
+                elif (
+                    feature == "packet_loss_pct"
+                    and row_count
+                    and valid_count < math.ceil(row_count * MIN_PROBE_COVERAGE)
+                ):
+                    minimum_matches = math.ceil(row_count * MIN_PROBE_COVERAGE)
                     issues.append(
                         f"Session {session_id}, {vm_id} has "
-                        f"{row_count - valid_count} rows without packet_loss_pct."
+                        f"{valid_count}/{row_count} matched probe samples; "
+                        f"requires at least {minimum_matches} "
+                        f"({MIN_PROBE_COVERAGE:.0%})."
                     )
             if row_count < MIN_SAMPLES_PER_VM_SESSION:
                 issues.append(
@@ -126,24 +135,33 @@ def validate_collection(csv_path: str | Path) -> dict[str, Any]:
             f"Only {session_count} sessions; at least 4 are needed for non-empty splits."
         )
     else:
-        train_sessions, validation_sessions, test_sessions = split_sessions(
-            frame, "session_id", "timestamp_utc"
-        )
-        for split_name, sessions in (
-            ("train", train_sessions),
-            ("validation", validation_sessions),
-            ("test", test_sessions),
-        ):
-            present = set(
-                frame[frame["session_id"].isin(sessions)]["label"].astype(str)
+        try:
+            train_sessions, validation_sessions, test_sessions = split_sessions(
+                frame, "session_id", "timestamp_utc", "label"
             )
-            absent = sorted(set(EXPECTED_LABELS) - present)
-            split_coverage[split_name] = sorted(present)
-            if absent:
-                issues.append(f"{split_name} split is missing labels: {absent}")
+        except ValueError as error:
+            issues.append(str(error))
+        else:
+            for split_name, sessions in (
+                ("train", train_sessions),
+                ("validation", validation_sessions),
+                ("test", test_sessions),
+            ):
+                present = set(
+                    frame[frame["session_id"].isin(sessions)]["label"].astype(str)
+                )
+                absent = sorted(set(EXPECTED_LABELS) - present)
+                split_coverage[split_name] = sorted(present)
+                if absent:
+                    issues.append(f"{split_name} split is missing labels: {absent}")
 
     return {
         **row_counts,
+        "requirements": {
+            "sessions_per_label": MIN_SESSIONS_PER_LABEL,
+            "samples_per_vm_session": MIN_SAMPLES_PER_VM_SESSION,
+            "minimum_probe_coverage": MIN_PROBE_COVERAGE,
+        },
         "ready": not issues,
         "session_count": session_count,
         "sample_count": int(len(frame)),

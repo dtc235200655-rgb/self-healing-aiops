@@ -21,7 +21,7 @@ Chạy kiểm thử:
 
 ## Huấn luyện và đánh giá
 
-CSV cần có `timestamp`, `session_id`, `label` và ít nhất một cột telemetry dạng số. Mỗi phiên được giữ trọn trong một tập; các phiên được sắp theo thời gian bắt đầu rồi chia xấp xỉ 70/15/15. Mô hình chỉ fit trên tập train; tập validation được giữ riêng; macro-F1, precision/recall, confusion matrix và số mẫu test được in ra. Giá trị thiếu ở feature được LightGBM xử lý như missing; hàng thiếu nhãn, phiên hoặc timestamp bị loại.
+CSV cần có `timestamp`, `session_id`, `label` và ít nhất một cột telemetry dạng số. Session được giữ trọn trong một tập và chia phân tầng theo nhãn; trong mỗi nhãn, session được sắp theo thời gian bắt đầu, với tối thiểu 2 train, 1 validation và 1 test. Từ 4 session/nhãn, tỷ lệ mục tiêu xấp xỉ 70/15/15; tập tối thiểu 4 session/nhãn chia 2/1/1. Đây là holdout theo thời gian trong từng nhãn, không phải một mốc thời gian toàn cục. Mô hình chỉ fit trên tập train; macro-F1, precision/recall, confusion matrix và số mẫu test được in ra. Giá trị thiếu ở feature được LightGBM xử lý như missing; hàng thiếu nhãn, phiên hoặc timestamp bị loại.
 
 Nếu tên cột thời gian trong CSV khác `timestamp` (ví dụ `timestamp_utc`), truyền tên cột qua `--time-column` cho cả `validate-data` và `train`.
 
@@ -47,7 +47,7 @@ Metric VM không thu thập được phải để trống (`null`/NaN), không �
 
 VM2 cũng chấp nhận export RX-only gồm `bytes_received_total`, `bytes_received_delta` và `rx_bps`. Normalizer tính `rx_bytes_per_second` từ counter tổng `bytes_received_total`; `bytes_received_delta` và `rx_bps` không được dùng làm feature. Các metric CPU, memory và TX không có trong export sẽ để trống, không suy diễn.
 
-Linh xác nhận từng file `normal_01` và `normal_02` là capture riêng; mỗi capture cần một `session_id` riêng. Dùng `--separate-captures` để tạo ID riêng, không gộp các VM thành session phối hợp. `vm_id` là metadata, không phải feature. Collection gate đang cấu hình 7 session độc lập/nhãn và tối thiểu 120 mẫu/VM/session; một session đạt gate cần đủ cả ba VM, timestamp giao nhau và mọi nhãn xuất hiện trong từng split.
+Linh xác nhận từng file `normal_01` và `normal_02` là capture riêng; mỗi capture cần một `session_id` riêng. Dùng `--separate-captures` để tạo ID riêng, không gộp các VM thành session phối hợp. `vm_id` là metadata, không phải feature. Gate MVP cần tối thiểu 4 session độc lập/nhãn và 120 mẫu/VM/session. Mỗi session cần đủ ba VM, cùng nhãn, timestamp giao nhau; ít nhất 80% mẫu của từng VM phải ghép được với probe có `packet_loss_pct`. Probe được ghép theo timestamp gần nhất, với tolerance tối thiểu 1 giây (ở nhịp 1 Hz là khoảng ±1 giây). Mọi nhãn mục tiêu phải xuất hiện trong cả train, validation và test.
 
 Chuẩn hóa các CSV nguồn vào bản sao theo schema chung:
 
@@ -178,7 +178,8 @@ Ollama phải chạy trên máy cục bộ và có model tương ứng, mặc đ
 SHAP là đóng góp vào dự đoán, không chứng minh quan hệ nhân quả. Baseline delta chỉ dùng các mẫu lịch sử trong 10 giây trước timestamp; nếu không có mẫu phù hợp, giá trị delta là `null`.
 ## Đánh giá mô hình và tiêu chí nghiệm thu
 
-- Dữ liệu huấn luyện và kiểm thử được tách theo phiên (session_id) và sắp xếp theo thời gian để tránh rò rỉ dữ liệu giữa các cửa sổ cùng một lần chạy.
+- Dữ liệu huấn luyện, validation và kiểm thử được tách theo session_id, phân tầng theo nhãn; session cùng một lần chạy không bị chia giữa các tập. Thứ tự thời gian được giữ trong từng nhãn.
+- Với cấu hình MVP tối thiểu 4 session/nhãn, chỉ có 2 session train và 1 session cho mỗi validation/test của từng nhãn; phải ghi rõ metric còn ít mẫu và holdout không đại diện cho một giai đoạn tương lai toàn cục.
 - Các phép biến đổi và chuẩn hóa chỉ fit trên tập train; tập validation giữ riêng cho điều chỉnh, tập test giữ riêng cho đánh giá cuối.
 - Chỉ số báo cáo bắt buộc: macro-F1, precision/recall từng lớp, confusion matrix và số mẫu thực tế của từng nhãn.
 - Con số benchmark (nếu có trên CIC-IDS2017 hoặc UNSW-NB15) chỉ dùng làm tham chiếu riêng, không gộp trực tiếp với dữ liệu sa bàn.
