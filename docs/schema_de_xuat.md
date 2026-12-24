@@ -29,7 +29,7 @@ Feature máy không thu thập được để trống (`null`/NaN), **không đi
 
 ## Session và nhãn
 
-`session_id` xác định một lần chạy kịch bản chung cho các VM; cùng lần chạy dùng chung ID, lần lặp lại dùng ID mới. Linh xác nhận mỗi file trong các capture `normal_01` và `normal_02` là một lần thu riêng, nên mỗi capture cần ID riêng (ví dụ `normal_02_VM1`, `normal_02_VM2`, `normal_02_VM3`), không gộp theo tên scenario. `vm_id` là metadata, không phải feature. Mỗi session chỉ có một label trong bốn giá trị enum trên.
+`session_id` xác định một lần chạy kịch bản chung cho các VM; cùng lần chạy dùng chung ID, lần lặp lại dùng ID mới. Linh xác nhận mỗi file trong các capture `normal_01` và `normal_02` là một lần thu riêng, nên mỗi capture cần ID riêng (ví dụ `normal_02_VM1`, `normal_02_VM2`, `normal_02_VM3`), không gộp theo tên scenario. `vm_id` là metadata, không phải feature. CSV canonical của collection gate yêu cầu mỗi session một label.
 
 Các capture riêng không tạo session đủ ba VM nên không đạt collection gate. Dữ liệu gốc không bị sửa đổi.
 
@@ -58,3 +58,19 @@ Gate đạt khi mỗi nhãn có ít nhất 4 session, mỗi session có ít nh�
 Có thể chạy `train --pilot` trên bộ nối rộng hơn để minh họa huấn luyện ba lớp. Split theo session và thời gian hiện tại là 7 train, 2 validation, 2 test; ISP_Degradation chỉ ở train, còn test chỉ có Normal và Bandwidth_Hog. `BW_012` là một session test duy nhất, probe chỉ ghép 47/150 mẫu VM1, 68/168 VM2 và 69/150 VM3; các capture Normal cũ thiếu probe. Vì vậy đây không phải đánh giá tổng quát hóa hoặc collection gate đạt. Model lab không được mô tả là nhận diện BruteForce_Scan.
 
 CIC-IDS2017 là baseline riêng. Chỉ gộp với lab sau khi xác định và kiểm thử mapping chung cho feature, đơn vị và label; không xem nhãn CIC tương tự tên là tương đương với kịch bản lab.
+
+## Pilot từ session export gộp
+
+Các file `ISP_001..003`, `NM_001..003`, `BW_013..015` và `BF_001..003` là schema nguồn riêng: một hàng mỗi thời điểm với metric của cả ba VM. Chúng được chuẩn hóa bằng `tools/prepare_lab_sessions.py` thành `data/lab_sessions_pilot.csv`, không trộn với CSV canonical nhiều hàng/VM.
+
+| Feature pilot | Mapping/đơn vị |
+|---|---|
+| `probe_rtt_ms` | RTT probe, ms |
+| `probe_lost` | Cờ mất probe 0/1; giữ nguyên, không coi là phần trăm |
+| `vm1/2/3_rx_bytes_per_second`, `vm1/2/3_tx_bytes_per_second` | Rate nguồn đã tính sẵn, byte/s |
+| `vm1/3_load_1m` | Load 1 phút |
+| `vm1/3_memory_available_mib` | Nguồn KB chia 1024 |
+| `vm2_cpu_pct`, `vm2_memory_available_mib` | CPU %, memory nguồn MB được giữ theo MiB |
+| `failed_login_10s` | Giá trị đếm từ nguồn trong cửa sổ 10 giây |
+
+Ba session ISP, BW và BF mỗi session có nhãn Normal ở hai đầu và nhãn tấn công tương ứng ở giữa; ba session NM chỉ có Normal. Splitter giữ toàn bộ session trong cùng một split, nhóm session mixed theo lớp tấn công duy nhất (hoặc Normal nếu chỉ có Normal), rồi sắp thời điểm bắt đầu trong nhóm. Session chứa nhiều lớp tấn công bị từ chối. Với 3 session/kịch bản, mỗi split có một session mỗi kịch bản; vì thế test chỉ có một lần chạy cho từng kịch bản, chưa đủ để suy luận tổng quát hóa.
