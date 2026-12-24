@@ -21,7 +21,7 @@ Chạy kiểm thử:
 
 ## Huấn luyện và đánh giá
 
-CSV cần có `timestamp`, `session_id`, `label` và ít nhất một cột telemetry dạng số. Session được giữ trọn trong một tập và chia phân tầng theo nhãn; trong mỗi nhãn, session được sắp theo thời gian bắt đầu, với tối thiểu 2 train, 1 validation và 1 test. Từ 4 session/nhãn, tỷ lệ mục tiêu xấp xỉ 70/15/15; tập tối thiểu 4 session/nhãn chia 2/1/1. Đây là holdout theo thời gian trong từng nhãn, không phải một mốc thời gian toàn cục. Mô hình chỉ fit trên tập train; macro-F1, precision/recall, confusion matrix và số mẫu test được in ra. Giá trị thiếu ở feature được LightGBM xử lý như missing; hàng thiếu nhãn, phiên hoặc timestamp bị loại.
+CSV cần có `timestamp`, `session_id`, `label` và ít nhất một cột telemetry dạng số. Session luôn được giữ trọn trong một split. Session chỉ có Normal được xếp vào nhóm Normal; session có Normal và một lớp tấn công được xếp theo lớp tấn công để chia nhóm. Session trộn nhiều lớp tấn công bị từ chối. Trong từng nhóm, session được sắp theo thời điểm bắt đầu; đây là holdout theo thời gian trong từng nhóm, không phải một mốc thời gian toàn cục. Mô hình chỉ fit trên train; macro-F1, precision/recall, confusion matrix và số mẫu test được in ra. Giá trị thiếu ở feature được LightGBM xử lý như missing; hàng thiếu nhãn, phiên hoặc timestamp bị loại.
 
 Nếu tên cột thời gian trong CSV khác `timestamp` (ví dụ `timestamp_utc`), truyền tên cột qua `--time-column` cho cả `validate-data` và `train`.
 
@@ -109,7 +109,42 @@ self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.
 
 For an exploratory model when the full four-label dataset is not ready, `--pilot` permits training on labels observed in the training split. Save it under a separate artifact name; the report lists labels missing from training/evaluation. A pilot artifact is not a substitute for the complete four-class model.
 
-### Pilot lab BW_012 (demo, chưa phải benchmark)
+### Pilot lab từ 12 session mới
+
+12 file `ISP_001..003`, `NM_001..003`, `BW_013..015` và `BF_001..003` chứa mỗi file một session 192 mẫu, đã gộp metric VM1/VM2/VM3 cùng probe. Session ISP/BW/BF có 26 mẫu Normal đầu, 141 mẫu tấn công và 25 mẫu Normal cuối; ba session NM chỉ có Normal. `tools\prepare_lab_sessions.py` chuẩn hóa các file này thành một CSV theo thời gian/session, giữ metric của cả ba VM trên cùng hàng và giữ session nguyên vẹn. Bộ này độc lập schema với CSV canonical VM-row cũ; không trộn hai nguồn vào một lượt train.
+
+```powershell
+$files = @(
+  "C:\Users\Linh\Downloads\ISP\ISP\ISP_001.csv",
+  "C:\Users\Linh\Downloads\ISP\ISP\ISP_002.csv",
+  "C:\Users\Linh\Downloads\ISP\ISP\ISP_003.csv",
+  "C:\Users\Linh\Downloads\NM\NM\NM_001.csv",
+  "C:\Users\Linh\Downloads\NM\NM\NM_002.csv",
+  "C:\Users\Linh\Downloads\NM\NM\NM_003.csv",
+  "C:\Users\Linh\Downloads\BW\BW\BW_013.csv",
+  "C:\Users\Linh\Downloads\BW\BW\BW_014.csv",
+  "C:\Users\Linh\Downloads\BW\BW\BW_015.csv",
+  "C:\Users\Linh\Downloads\BF\BF\BF_001.csv",
+  "C:\Users\Linh\Downloads\BF\BF\BF_002.csv",
+  "C:\Users\Linh\Downloads\BF\BF\BF_003.csv"
+)
+$prepareArgs = @("tools\prepare_lab_sessions.py")
+foreach ($file in $files) { $prepareArgs += @("--input", $file) }
+$prepareArgs += @("--output", "data\lab_sessions_pilot.csv")
+.\.venv\Scripts\python.exe @prepareArgs
+
+.\.venv\Scripts\python.exe -m self_healing_aiops.cli validate-data `
+  --csv data\lab_sessions_pilot.csv --time-column timestamp_utc
+.\.venv\Scripts\python.exe -m self_healing_aiops.cli train `
+  --csv data\lab_sessions_pilot.csv --time-column timestamp_utc `
+  --pilot --artifact models\lab_sessions_pilot.joblib
+```
+
+CSV chuẩn hóa có 2.304 mẫu, 12 session (3 mỗi kịch bản), đủ bốn lớp: Normal 1.035; ISP_Degradation, Bandwidth_Hog và BruteForce_Scan mỗi lớp 423. Mỗi split có 4 session và 768 mẫu: 345 Normal, 141 cho từng lớp tấn công. Các feature gồm RTT, cờ `probe_lost` nguyên trạng (0/1, không diễn giải thành phần trăm), rate mạng, CPU/load, memory khả dụng và `failed_login_10s`; memory Linux đổi KB sang MiB. `scenario` không được dùng làm feature.
+
+Đã huấn luyện artifact `models\lab_sessions_pilot.joblib`; trên test theo session (4 session, một session cho mỗi kịch bản), macro-F1 là 0,9975; BruteForce_Scan có 141 mẫu test, F1 0,9929. Đây là demo trên ba lần chạy/kịch bản cùng một lab, không phải bằng chứng tổng quát hóa: các cửa sổ trong cùng session có tương quan, và test mỗi kịch bản chỉ đại diện một lần chạy. Có thể nói model pilot đã học/phân loại được lớp BruteForce_Scan trong bộ lab này, nhưng không tuyên bố độ chính xác ngoài lab. CIC-IDS2017 tiếp tục là baseline riêng, không trộn cho tới khi schema/label chung được chuẩn hóa và kiểm chứng.
+
+### Pilot lab BW_012 cũ (bộ ba lớp, không phải model hiện tại)
 
 Bốn CSV của `BW_012` có cùng `session_id=BW_012` và chỉ có nhãn `Bandwidth_Hog`: probe 150 mẫu, VM1 150, VM2 168, VM3 150. Hãy chuẩn hóa/gộp ba VM với probe thành **một session**, không dùng `--separate-captures`. Thư mục `data/` bị Git ignore; ví dụ dưới đây nối phiên mới vào bộ lab hiện có `data\labeled_with_bw011.csv` (Normal: 6 session, ISP_Degradation: 1, Bandwidth_Hog: 3). Sau khi nối có 2.850 hàng: Normal 720, ISP_Degradation 360, Bandwidth_Hog 1.770; không có BruteForce_Scan.
 
@@ -138,7 +173,7 @@ $lab = "C:\Users\Linh\Downloads\BW_012\BW_012"
 self-healing-aiops validate-data --csv data\telemetry.csv --time-column timestamp_utc
 ```
 
-Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Bộ lab hiện có thể dùng cho pilot gồm `Normal`, `ISP_Degradation` và `Bandwidth_Hog`; `BruteForce_Scan` chưa có dữ liệu. CSV cục bộ bị `.gitignore` loại khỏi Git.
+Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Bộ pilot 12 session mới có dữ liệu cho cả bốn lớp; các capture cũ BW_012 là bộ thử trước, không nằm trong artifact pilot hiện tại. CSV và model cục bộ bị `.gitignore` loại khỏi Git.
 
 ## Chạy workflow
 
