@@ -51,11 +51,11 @@ Validator collection gate (các capture riêng hiện tại dự kiến chưa đ
 
 Gate đạt khi mỗi nhãn có ít nhất 4 session, mỗi session có ít nhất 120 mẫu từ từng VM, session chỉ có một nhãn, timestamp các VM giao nhau, packet loss phủ ít nhất 80% mẫu và mỗi VM/session có ít nhất một RTT hợp lệ, đồng thời mọi nhãn có mặt trong train/validation/test. Lệnh trả mã `0` khi đạt, mã `2` khi chưa đạt. `validate-data` vẫn dùng để kiểm tra điều kiện huấn luyện cơ bản.
 
-## Tình trạng dữ liệu và pilot hiện tại
+## Snapshot canonical cũ trước 12 session mới
 
 `data/labeled.csv` vẫn là snapshot sáu capture Normal cũ (120 mẫu/capture, mỗi capture là một session một VM, chưa có RTT/packet loss). Bộ nối rộng hơn `data/labeled_with_bw011.csv` có 6 session Normal, 1 ISP_Degradation và 3 Bandwidth_Hog. Bốn file `BW_012` bổ sung một session Bandwidth_Hog phối hợp: 150 mẫu probe, 150 VM1, 168 VM2 và 150 VM3. Sau chuẩn hóa/gộp, tổng là 11 session: Normal 6, ISP_Degradation 1, Bandwidth_Hog 4; không có BruteForce_Scan.
 
-Có thể chạy `train --pilot` trên bộ nối rộng hơn để minh họa huấn luyện ba lớp. Split theo session và thời gian hiện tại là 7 train, 2 validation, 2 test; ISP_Degradation chỉ ở train, còn test chỉ có Normal và Bandwidth_Hog. `BW_012` là một session test duy nhất, probe chỉ ghép 47/150 mẫu VM1, 68/168 VM2 và 69/150 VM3; các capture Normal cũ thiếu probe. Vì vậy đây không phải đánh giá tổng quát hóa hoặc collection gate đạt. Model lab không được mô tả là nhận diện BruteForce_Scan.
+Đây là snapshot thí nghiệm cũ, không phải nguồn/artifact pilot hiện tại. Ở snapshot này, ISP_Degradation chỉ có trong train; test không có session ISP hay BruteForce, và probe `BW_012` chỉ ghép 47/150 mẫu VM1, 68/168 VM2 và 69/150 VM3. Vì vậy kết quả của nó không phải đánh giá tổng quát hóa.
 
 CIC-IDS2017 là baseline riêng. Chỉ gộp với lab sau khi xác định và kiểm thử mapping chung cho feature, đơn vị và label; không xem nhãn CIC tương tự tên là tương đương với kịch bản lab.
 
@@ -74,3 +74,5 @@ Các file `ISP_001..003`, `NM_001..003`, `BW_013..015` và `BF_001..003` là sch
 | `failed_login_10s` | Giá trị đếm từ nguồn trong cửa sổ 10 giây |
 
 Ba session ISP, BW và BF mỗi session có nhãn Normal ở hai đầu và nhãn tấn công tương ứng ở giữa; ba session NM chỉ có Normal. Splitter giữ toàn bộ session trong cùng một split, nhóm session mixed theo lớp tấn công duy nhất (hoặc Normal nếu chỉ có Normal), rồi sắp thời điểm bắt đầu trong nhóm. Session chứa nhiều lớp tấn công bị từ chối. Với 3 session/kịch bản, mỗi split có một session mỗi kịch bản; vì thế test chỉ có một lần chạy cho từng kịch bản, chưa đủ để suy luận tổng quát hóa.
+
+Pilot chuẩn hóa có 2.304 mẫu, 12 session và đủ bốn lớp: Normal 1.035; mỗi lớp ISP_Degradation, Bandwidth_Hog, BruteForce_Scan có 423 mẫu. Mỗi split có 4 session/768 mẫu: 345 Normal và 141 cho mỗi lớp tấn công. Artifact `models/lab_sessions_pilot.joblib` đạt macro-F1 0,9975 trên test; BruteForce_Scan có 141 mẫu test, F1 0,9929. Đây chỉ là kết quả minh họa trên một session test cho mỗi kịch bản; các cửa sổ trong session có tương quan, nên không tuyên bố độ chính xác ngoài lab. CIC-IDS2017 vẫn là baseline riêng.
