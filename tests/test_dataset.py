@@ -205,6 +205,12 @@ class DatasetValidationTests(unittest.TestCase):
                 set(metrics["evaluation_labels"]),
                 {"Normal", "ISP_Degradation", "Bandwidth_Hog"},
             )
+            self.assertEqual(metrics["macro_f1_labels"], metrics["test_labels"])
+            self.assertNotIn("Bandwidth_Hog", metrics["per_class"])
+            self.assertAlmostEqual(
+                metrics["macro_f1"],
+                metrics["per_class"]["macro avg"]["f1-score"],
+            )
             self.assertEqual(
                 sum(sum(row) for row in metrics["confusion_matrix"]),
                 metrics["test_sample_count"],

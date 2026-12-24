@@ -78,7 +78,7 @@ def train_model(
     report = classification_report(
         test[label_column],
         predictions,
-        labels=evaluation_labels,
+        labels=test_labels,
         output_dict=True,
         zero_division=0,
     )
@@ -87,7 +87,7 @@ def train_model(
             f1_score(
                 test[label_column],
                 predictions,
-                labels=evaluation_labels,
+                labels=test_labels,
                 average="macro",
                 zero_division=0,
             )
@@ -99,6 +99,7 @@ def train_model(
         "class_labels": trained_labels,
         "evaluation_labels": evaluation_labels,
         "test_labels": test_labels,
+        "macro_f1_labels": test_labels,
         "training_labels_without_test_samples": sorted(
             set(trained_labels) - set(test_labels)
         ),

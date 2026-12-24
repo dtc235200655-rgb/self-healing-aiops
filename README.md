@@ -109,11 +109,36 @@ self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.
 
 For an exploratory model when the full four-label dataset is not ready, `--pilot` permits training on labels observed in the training split. Save it under a separate artifact name; the report lists labels missing from training/evaluation. A pilot artifact is not a substitute for the complete four-class model.
 
+### Pilot lab BW_012 (demo, chưa phải benchmark)
+
+Bốn CSV của `BW_012` có cùng `session_id=BW_012` và chỉ có nhãn `Bandwidth_Hog`: probe 150 mẫu, VM1 150, VM2 168, VM3 150. Hãy chuẩn hóa/gộp ba VM với probe thành **một session**, không dùng `--separate-captures`. Thư mục `data/` bị Git ignore; ví dụ dưới đây nối phiên mới vào bộ lab hiện có `data\labeled_with_bw011.csv` (Normal: 6 session, ISP_Degradation: 1, Bandwidth_Hog: 3).
+
+```powershell
+$lab = "C:\Users\Linh\Downloads\BW_012\BW_012"
+.\.venv\Scripts\python.exe tools\prepare_telemetry.py `
+  --existing data\labeled_with_bw011.csv `
+  --input "$lab\BW_012_vm1.csv" `
+  --input "$lab\BW_012_vm2.csv" `
+  --input "$lab\BW_012_vm3.csv" `
+  --probe "$lab\BW_012_probe.csv" `
+  --output data\pilot_labeled_bw012.csv
+
+.\.venv\Scripts\python.exe -m self_healing_aiops.cli validate-data `
+  --csv data\pilot_labeled_bw012.csv --time-column timestamp_utc
+.\.venv\Scripts\python.exe -m self_healing_aiops.cli train `
+  --csv data\pilot_labeled_bw012.csv --time-column timestamp_utc `
+  --pilot --artifact models\lab_pilot_bw012.joblib
+```
+
+`validate-data` trả mã 2 vì thiếu `BruteForce_Scan` và một số split thiếu lớp; đây là trạng thái dự kiến, không thay bằng nhãn giả. `train --pilot` vẫn huấn luyện ba lớp đã quan sát được. Với dữ liệu hiện tại, split theo `session_id`, sắp theo thời điểm bắt đầu trong từng lớp: train 7 session (`Normal` 4, `ISP_Degradation` 1, `Bandwidth_Hog` 2), validation 2 (`Normal` 1, `Bandwidth_Hog` 1), test 2 (`Normal` 1, `Bandwidth_Hog` 1; trong đó `BW_012` là phiên test). Không chia ngẫu nhiên theo hàng.
+
+Đánh giá này chỉ minh họa pipeline: ISP có đúng một session train nên không có mẫu validation/test; test có 468 mẫu `Bandwidth_Hog` nhưng chỉ từ một lần chạy mới và 120 mẫu `Normal`. Probe chỉ ghép được 47/150 mẫu VM1, 68/168 VM2 và 69/150 VM3 của `BW_012`; các capture Normal cũ không có RTT/loss. Tính năng bị thiếu không đồng đều theo nhãn/máy có thể làm mô hình học dấu vết thu thập thay vì hành vi; các cửa sổ một giây trong cùng session cũng không phải quan sát độc lập. Vì vậy không dùng điểm số pilot để khẳng định tổng quát hóa, không tuyên bố nhận diện `BruteForce_Scan`, và không gộp CIC-IDS2017 vào tập lab. CIC-IDS2017 là baseline riêng cho tới khi có mapping feature/label chung được kiểm chứng.
+
 ```powershell
 self-healing-aiops validate-data --csv data\telemetry.csv --time-column timestamp_utc
 ```
 
-Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Sáu capture hiện có (hai lần thu cho mỗi VM) chỉ chứa nhãn `Normal`; mỗi capture là một session một VM, nên collection gate và điều kiện train đều không đạt. File CSV cục bộ bị `.gitignore` loại khỏi Git.
+Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Bộ lab hiện có thể dùng cho pilot gồm `Normal`, `ISP_Degradation` và `Bandwidth_Hog`; `BruteForce_Scan` chưa có dữ liệu. CSV cục bộ bị `.gitignore` loại khỏi Git.
 
 ## Chạy workflow
 

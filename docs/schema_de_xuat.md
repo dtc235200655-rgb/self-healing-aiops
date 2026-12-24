@@ -33,7 +33,7 @@ Feature máy không thu thập được để trống (`null`/NaN), **không đi
 
 Các capture riêng không tạo session đủ ba VM nên không đạt collection gate. Dữ liệu gốc không bị sửa đổi.
 
-Ngưỡng thu thập/evaluation gate: **7 session độc lập cho mỗi nhãn**, **ít nhất 120 mẫu cho mỗi VM trong mỗi session**, đủ cả ba VM trong mỗi session, và timestamp của các VM có khoảng giao nhau. Tổng mục tiêu là 28 session. Với split thời gian hiện tại, 28 session tạo 19 train / 4 validation / 5 test; mỗi nhãn phải xuất hiện trong cả ba split. Đây là ngưỡng vận hành để có độ phủ lớp trong từng split, không phải bảo đảm chất lượng thống kê.
+Collection gate hiện được `tools/validate_collection.py` kiểm tra với **ít nhất 4 session cho mỗi nhãn**, **120 mẫu cho mỗi VM/session**, đủ cả ba VM trong mỗi session, timestamp giao nhau, probe phủ ít nhất 80% và mọi nhãn có trong cả ba split. Đây không phải điều kiện bắt buộc cho demo pilot. Để đánh giá nghiên cứu ổn định hơn, nên hướng tới ít nhất 7 session độc lập/nhãn; theo splitter hiện tại, 28 session (7/nhãn) tạo 16 train / 4 validation / 8 test. Các ngưỡng này không bảo đảm ý nghĩa thống kê.
 
 ## Kiểm tra sau khi chuẩn hóa
 
@@ -51,6 +51,10 @@ Validator collection gate (các capture riêng hiện tại dự kiến chưa đ
 
 Gate đạt khi mỗi nhãn có ít nhất 7 session, mỗi session có ít nhất 120 mẫu từ từng VM, session chỉ có một nhãn, timestamp các VM giao nhau, mọi hàng có packet loss và mỗi VM/session có ít nhất một RTT hợp lệ, đồng thời mọi nhãn có mặt trong train/validation/test. Lệnh trả mã `0` khi đạt, mã `2` khi chưa đạt. `validate-data` vẫn dùng để kiểm tra điều kiện huấn luyện cơ bản.
 
-## Tình trạng dữ liệu hiện có
+## Tình trạng dữ liệu và pilot hiện tại
 
-Sáu capture hiện có (`normal_01` và `normal_02`, một capture cho mỗi VM mỗi lần thu) đều có 120 mẫu và nhãn `Normal`; chúng được gán sáu session riêng, chưa có RTT/packet loss. Không capture nào có đủ ba VM, và các timestamp không tạo khoảng giao nhau của cả ba máy trong mỗi lần thu. Collection gate vẫn chưa đạt: `Normal` có 6 session thay vì 7, các session thiếu hai VM và probe features, và ba nhãn còn lại chưa có dữ liệu. Không huấn luyện.
+`data/labeled.csv` vẫn là snapshot sáu capture Normal cũ (120 mẫu/capture, mỗi capture là một session một VM, chưa có RTT/packet loss). Bộ nối rộng hơn `data/labeled_with_bw011.csv` có 6 session Normal, 1 ISP_Degradation và 3 Bandwidth_Hog. Bốn file `BW_012` bổ sung một session Bandwidth_Hog phối hợp: 150 mẫu probe, 150 VM1, 168 VM2 và 150 VM3. Sau chuẩn hóa/gộp, tổng là 11 session: Normal 6, ISP_Degradation 1, Bandwidth_Hog 4; không có BruteForce_Scan.
+
+Có thể chạy `train --pilot` trên bộ nối rộng hơn để minh họa huấn luyện ba lớp. Split theo session và thời gian hiện tại là 7 train, 2 validation, 2 test; ISP_Degradation chỉ ở train, còn test chỉ có Normal và Bandwidth_Hog. `BW_012` là một session test duy nhất, probe chỉ ghép 47/150 mẫu VM1, 68/168 VM2 và 69/150 VM3; các capture Normal cũ thiếu probe. Vì vậy đây không phải đánh giá tổng quát hóa hoặc collection gate đạt. Model lab không được mô tả là nhận diện BruteForce_Scan.
+
+CIC-IDS2017 là baseline riêng. Chỉ gộp với lab sau khi xác định và kiểm thử mapping chung cho feature, đơn vị và label; không xem nhãn CIC tương tự tên là tương đương với kịch bản lab.
