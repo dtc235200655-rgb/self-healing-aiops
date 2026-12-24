@@ -91,18 +91,27 @@ def split_sessions(
     time_column: str,
     label_column: str = "label",
 ) -> tuple[set[str], set[str], set[str]]:
+    session_labels = frame.groupby(session_column, sort=False)[label_column].agg(
+        lambda values: set(values.astype(str))
+    )
     session_summary = frame.groupby(session_column, sort=False).agg(
-        session_label=(label_column, "first"),
-        label_count=(label_column, "nunique"),
-        start_time=(time_column, "min"),
+        start_time=(time_column, "min")
     )
     if len(session_summary) < 4:
         raise ValueError("At least 4 distinct sessions are required for train/validation/test splits.")
-    mixed_sessions = session_summary.index[session_summary["label_count"] != 1]
-    if len(mixed_sessions):
+    invalid_sessions = {
+        session: sorted(labels - {"Normal"})
+        for session, labels in session_labels.items()
+        if len(labels - {"Normal"}) > 1
+    }
+    if invalid_sessions:
         raise ValueError(
-            f"Each session must have one label; mixed sessions: {list(mixed_sessions)}"
+            "Each session may contain Normal and at most one attack label; "
+            f"found multiple attack labels: {invalid_sessions}"
         )
+    session_summary["session_label"] = session_labels.map(
+        lambda labels: next(iter(labels - {"Normal"}), "Normal")
+    )
 
     train_sessions: set[str] = set()
     validation_sessions: set[str] = set()

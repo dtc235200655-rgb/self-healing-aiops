@@ -132,6 +132,69 @@ class DatasetValidationTests(unittest.TestCase):
         self.assertFalse(validation & test)
         self.assertEqual((len(train), len(validation), len(test)), (2, 1, 1))
 
+    def test_split_keeps_mixed_normal_attack_sessions_together(self) -> None:
+        labels = [
+            "Normal",
+            "ISP_Degradation",
+            "Bandwidth_Hog",
+            "BruteForce_Scan",
+        ]
+        rows = []
+        for label in labels:
+            for session_index in range(3):
+                session_id = f"{label}-{session_index}"
+                start = pd.Timestamp("2026-01-01T00:00:00Z") + pd.Timedelta(
+                    days=session_index
+                )
+                session_labels = (
+                    ["Normal"] if label == "Normal" else ["Normal", label]
+                )
+                for sample_index, sample_label in enumerate(session_labels):
+                    rows.append(
+                        {
+                            "session_id": session_id,
+                            "label": sample_label,
+                            "timestamp": start + pd.Timedelta(seconds=sample_index),
+                        }
+                    )
+
+        frame = pd.DataFrame(rows)
+        train, validation, test = split_sessions(frame, "session_id", "timestamp")
+        splits = (train, validation, test)
+
+        self.assertFalse(train & validation)
+        self.assertFalse(train & test)
+        self.assertFalse(validation & test)
+        for sessions in splits:
+            split_frame = frame[frame["session_id"].isin(sessions)]
+            self.assertEqual(set(split_frame["label"]), set(labels))
+            for label in labels:
+                self.assertEqual(
+                    sum(session.startswith(label) for session in sessions),
+                    1,
+                )
+
+    def test_split_rejects_sessions_with_multiple_attack_labels(self) -> None:
+        frame = pd.DataFrame(
+            {
+                "session_id": ["mixed"] * 3 + ["normal-1", "normal-2", "normal-3"],
+                "label": [
+                    "Normal",
+                    "Bandwidth_Hog",
+                    "BruteForce_Scan",
+                    "Normal",
+                    "Normal",
+                    "Normal",
+                ],
+                "timestamp": pd.date_range(
+                    "2026-01-01T00:00:00Z", periods=6, freq="s"
+                ),
+            }
+        )
+
+        with self.assertRaisesRegex(ValueError, "at most one attack label"):
+            split_sessions(frame, "session_id", "timestamp")
+
     def test_training_rejects_dataset_without_two_training_labels(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "normal-only.csv"
