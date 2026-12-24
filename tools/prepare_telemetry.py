@@ -19,6 +19,13 @@ PROBE_COLUMNS = {
     "rtt_ms",
     "packet_loss_pct",
 }
+MERGED_PROBE_COLUMNS = {
+    "ts",
+    "session_id",
+    "label",
+    "probe_rtt_ms",
+    "probe_packet_loss_pct",
+}
 LEGACY_CANONICAL_COLUMNS = [
     column
     for column in CANONICAL_TELEMETRY_COLUMNS
@@ -112,6 +119,25 @@ def _load_probe_data(paths: list[str | Path]) -> pd.DataFrame | None:
         frame = pd.read_csv(source, encoding="utf-8-sig")
         if frame.empty:
             raise ValueError(f"{source.name}: probe CSV contains no samples.")
+        source_columns = set(frame.columns)
+        if source_columns == MERGED_PROBE_COLUMNS:
+            frame = frame.rename(
+                columns={
+                    "ts": "timestamp_utc",
+                    "probe_rtt_ms": "rtt_ms",
+                    "probe_packet_loss_pct": "packet_loss_pct",
+                }
+            )
+        elif source_columns != PROBE_COLUMNS:
+            missing = PROBE_COLUMNS - source_columns
+            extra = source_columns - (PROBE_COLUMNS | MERGED_PROBE_COLUMNS)
+            details = []
+            if missing:
+                details.append("missing or unmapped columns")
+            if extra:
+                details.append(f"unmapped columns: {sorted(extra)}")
+            raise ValueError(f"{source.name}: " + "; ".join(details))
+
         missing = PROBE_COLUMNS - set(frame.columns)
         extra = set(frame.columns) - PROBE_COLUMNS
         if missing or extra:

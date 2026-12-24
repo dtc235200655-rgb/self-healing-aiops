@@ -11,11 +11,11 @@ from pathlib import Path
 
 
 PROBE_COLUMNS = (
-    "timestamp_utc",
+    "ts",
     "session_id",
     "label",
-    "rtt_ms",
-    "packet_loss_pct",
+    "probe_rtt_ms",
+    "probe_packet_loss_pct",
 )
 SEQUENCE_PATTERN = re.compile(r"\bicmp_seq=(\d+)\b")
 RTT_PATTERN = re.compile(r"\btime=(\d+(?:\.\d+)?)\s*ms\b")
@@ -153,7 +153,16 @@ def collect_probe(
     with output.open("x", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=PROBE_COLUMNS)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(
+            {
+                "ts": row["timestamp_utc"],
+                "session_id": row["session_id"],
+                "label": row["label"],
+                "probe_rtt_ms": row["rtt_ms"],
+                "probe_packet_loss_pct": row["packet_loss_pct"],
+            }
+            for row in rows
+        )
     return len(rows)
 
 

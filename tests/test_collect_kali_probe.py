@@ -1,4 +1,5 @@
 import math
+import csv
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -66,6 +67,18 @@ class KaliProbeCollectionTests(unittest.TestCase):
             self.assertEqual(command[-1], "192.168.10.10")
             self.assertEqual(command[command.index("-i") + 1], "0.2")
             self.assertTrue(output.is_file())
+            with output.open(newline="", encoding="utf-8") as stream:
+                reader = csv.DictReader(stream)
+                self.assertEqual(
+                    reader.fieldnames,
+                    [
+                        "ts",
+                        "session_id",
+                        "label",
+                        "probe_rtt_ms",
+                        "probe_packet_loss_pct",
+                    ],
+                )
 
 
 if __name__ == "__main__":

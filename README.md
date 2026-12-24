@@ -75,6 +75,8 @@ python3 tools/collect_kali_probe.py \
   --output data/isp_degradation_01_probe.csv
 ```
 
+Probe CSV đầu ra dùng các cột `ts`, `session_id`, `label`, `probe_rtt_ms`, `probe_packet_loss_pct` để khớp định dạng probe trong dữ liệu ghép.
+
 Sau khi chép probe CSV và ba CSV telemetry VM vào workspace, ghép probe theo `session_id` và timestamp gần nhất. `--existing` giữ lại dữ liệu đã chuẩn hóa; xuất sang file mới để không ghi đè bản gốc. Ba CSV của một lần chạy phối hợp phải dùng chung session ID và không dùng `--separate-captures`:
 
 ```powershell

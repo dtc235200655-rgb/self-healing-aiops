@@ -24,7 +24,7 @@ Feature máy không thu thập được để trống (`null`/NaN), **không đi
 
 - **VM1 và VM3:** `load1` → `load_1m`; `mem_available_kb / 1024` → `memory_available_mib`; counter `/proc/net/dev` → delta/thời gian thành byte/s và packet/s; không có `cpu_pct`.
 - **VM2:** `cpu_pct` giữ nguyên; `available_memory_mb` → `memory_available_mib` (đơn vị MiB đã xác nhận); counter tổng Windows → delta/thời gian thành byte/s; không có `load_1m` và packet counter.
-- **Kali lab probe:** `tools/collect_kali_probe.py` gửi 5 ping/giây qua interface chỉ định; mỗi cửa sổ một giây ghi RTT trung bình các phản hồi và phần trăm probe mất. CSV probe ghép vào telemetry cùng `session_id` theo timestamp gần nhất, với giới hạn sai lệch tối thiểu một giây hoặc nửa tổng chu kỳ lấy mẫu.
+- **Kali lab probe:** `tools/collect_kali_probe.py` gửi 5 ping/giây qua interface chỉ định; mỗi cửa sổ một giây ghi RTT trung bình các phản hồi và phần trăm probe mất. CSV probe dùng `ts`, `session_id`, `label`, `probe_rtt_ms`, `probe_packet_loss_pct` và được ghép vào telemetry cùng `session_id` theo timestamp gần nhất, với giới hạn sai lệch tối thiểu một giây hoặc nửa tổng chu kỳ lấy mẫu.
 - Rate được tính riêng theo thời gian trong từng session, không lấy delta qua ranh giới session. Counter giảm là reset: interval đó để trống và được đếm trong summary, không tạo rate âm.
 
 ## Session và nhãn

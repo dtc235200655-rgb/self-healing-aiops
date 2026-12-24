@@ -260,26 +260,26 @@ class TelemetryPreparationTests(unittest.TestCase):
             self.write_csv(
                 probe,
                 [
-                    "timestamp_utc",
+                    "ts",
                     "session_id",
                     "label",
-                    "rtt_ms",
-                    "packet_loss_pct",
+                    "probe_rtt_ms",
+                    "probe_packet_loss_pct",
                 ],
                 [
                     {
-                        "timestamp_utc": "2026-12-22T13:33:00.500Z",
+                        "ts": "2026-12-22T13:33:00.500Z",
                         "session_id": "isp_degradation_01",
                         "label": "ISP_Degradation",
-                        "rtt_ms": 12.5,
-                        "packet_loss_pct": 20,
+                        "probe_rtt_ms": 12.5,
+                        "probe_packet_loss_pct": 20,
                     },
                     {
-                        "timestamp_utc": "2026-12-22T13:33:01.500Z",
+                        "ts": "2026-12-22T13:33:01.500Z",
                         "session_id": "isp_degradation_01",
                         "label": "ISP_Degradation",
-                        "rtt_ms": 35,
-                        "packet_loss_pct": 40,
+                        "probe_rtt_ms": 35,
+                        "probe_packet_loss_pct": 40,
                     },
                 ],
             )
