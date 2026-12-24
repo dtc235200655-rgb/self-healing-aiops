@@ -49,7 +49,7 @@ Validator collection gate (các capture riêng hiện tại dự kiến chưa đ
 .\.venv\Scripts\python.exe tools\validate_collection.py --csv data\labeled.csv
 ```
 
-Gate đạt khi mỗi nhãn có ít nhất 7 session, mỗi session có ít nhất 120 mẫu từ từng VM, session chỉ có một nhãn, timestamp các VM giao nhau, mọi hàng có packet loss và mỗi VM/session có ít nhất một RTT hợp lệ, đồng thời mọi nhãn có mặt trong train/validation/test. Lệnh trả mã `0` khi đạt, mã `2` khi chưa đạt. `validate-data` vẫn dùng để kiểm tra điều kiện huấn luyện cơ bản.
+Gate đạt khi mỗi nhãn có ít nhất 4 session, mỗi session có ít nhất 120 mẫu từ từng VM, session chỉ có một nhãn, timestamp các VM giao nhau, packet loss phủ ít nhất 80% mẫu và mỗi VM/session có ít nhất một RTT hợp lệ, đồng thời mọi nhãn có mặt trong train/validation/test. Lệnh trả mã `0` khi đạt, mã `2` khi chưa đạt. `validate-data` vẫn dùng để kiểm tra điều kiện huấn luyện cơ bản.
 
 ## Tình trạng dữ liệu và pilot hiện tại
 

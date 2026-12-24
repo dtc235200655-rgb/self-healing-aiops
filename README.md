@@ -95,7 +95,7 @@ Kiểm tra collection gate trước khi train:
 .\.venv\Scripts\python.exe tools\validate_collection.py --csv data\labeled_with_probe.csv
 ```
 
-Các capture Normal cũ chưa có RTT/packet loss nên gate sẽ báo thiếu feature ở các session đó; validator không xem giá trị thiếu như số 0. Chưa nên huấn luyện với dữ liệu cũ thiếu probe vì mô hình có thể học sự thiếu feature thay vì suy giảm mạng.
+Các capture Normal cũ chưa có RTT/packet loss nên gate sẽ báo thiếu feature ở các session đó; validator không xem giá trị thiếu như số 0. Chỉ dùng capture thiếu probe trong pilot minh họa có ghi rõ giới hạn; không dùng để nghiệm thu vì mô hình có thể học sự thiếu feature thay vì suy giảm mạng.
 
 Kiểm tra mức sẵn sàng của tập dữ liệu trước khi huấn luyện. Báo cáo cho biết số mẫu từng lớp, nhãn thiếu/ngoài phạm vi, feature không phải số, giá trị thiếu và độ phủ từng split. Lệnh trả mã thoát khác 0 nếu dữ liệu chưa đủ phiên hoặc nhãn để huấn luyện.
 
@@ -130,9 +130,9 @@ $lab = "C:\Users\Linh\Downloads\BW_012\BW_012"
   --pilot --artifact models\lab_pilot_bw012.joblib
 ```
 
-`validate-data` trả mã 2 vì thiếu `BruteForce_Scan` và một số split thiếu lớp; đây là trạng thái dự kiến, không thay bằng nhãn giả. `train --pilot` vẫn huấn luyện ba lớp đã quan sát được. Với dữ liệu hiện tại, split theo `session_id`, sắp theo thời điểm bắt đầu trong từng lớp: train 7 session (`Normal` 4, `ISP_Degradation` 1, `Bandwidth_Hog` 2), validation 2 (`Normal` 1, `Bandwidth_Hog` 1), test 2 (`Normal` 1, `Bandwidth_Hog` 1; trong đó `BW_012` là phiên test). Không chia ngẫu nhiên theo hàng.
+`validate-data` trả mã 2 vì thiếu `BruteForce_Scan` và một số split thiếu lớp; đây là trạng thái dự kiến, không thay bằng nhãn giả. `train --pilot` vẫn huấn luyện ba lớp đã quan sát được. Với dữ liệu hiện tại, split theo `session_id`, sắp theo thời điểm bắt đầu trong từng lớp: train 7 session (`BW_007`, `BW_009`, `isp_degradation_01`, `normal_01_VM1/VM2/VM3`, `normal_02_VM1`), validation 2 (`BW_011`, `normal_02_VM2`), test 2 (`BW_012`, `normal_02_VM3`). Không chia ngẫu nhiên theo hàng. Lớp theo split: train có Normal 4 / ISP 1 / BW 2; validation có Normal 1 / BW 1; test có Normal 1 / BW 1.
 
-Đánh giá này chỉ minh họa pipeline: ISP có đúng một session train nên không có mẫu validation/test; test có 468 mẫu `Bandwidth_Hog` nhưng chỉ từ một lần chạy mới và 120 mẫu `Normal`. Probe chỉ ghép được 47/150 mẫu VM1, 68/168 VM2 và 69/150 VM3 của `BW_012`; các capture Normal cũ không có RTT/loss. Tính năng bị thiếu không đồng đều theo nhãn/máy có thể làm mô hình học dấu vết thu thập thay vì hành vi; các cửa sổ một giây trong cùng session cũng không phải quan sát độc lập. Vì vậy không dùng điểm số pilot để khẳng định tổng quát hóa, không tuyên bố nhận diện `BruteForce_Scan`, và không gộp CIC-IDS2017 vào tập lab. CIC-IDS2017 là baseline riêng cho tới khi có mapping feature/label chung được kiểm chứng.
+Đánh giá này chỉ minh họa pipeline: ISP có đúng một session train nên không có mẫu validation/test; test có 468 mẫu `Bandwidth_Hog` nhưng chỉ từ một lần chạy mới và 120 mẫu `Normal`. Probe chỉ ghép được 47/150 mẫu VM1, 68/168 VM2 và 69/150 VM3 của `BW_012`; các capture Normal cũ không có RTT/loss. Tính năng bị thiếu không đồng đều theo nhãn/máy có thể làm mô hình học dấu vết thu thập thay vì hành vi; các cửa sổ một giây trong cùng session cũng không phải quan sát độc lập. Macro-F1 chỉ tính trên các lớp có support trong test; `ISP_Degradation` không có test mẫu và được báo riêng là lớp train không có mẫu test. Vì vậy không dùng điểm số pilot để khẳng định tổng quát hóa, không tuyên bố nhận diện `BruteForce_Scan`, và không gộp CIC-IDS2017 vào tập lab. CIC-IDS2017 là baseline riêng cho tới khi có mapping feature/label chung được kiểm chứng.
 
 ```powershell
 self-healing-aiops validate-data --csv data\telemetry.csv --time-column timestamp_utc
