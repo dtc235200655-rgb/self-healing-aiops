@@ -111,7 +111,7 @@ For an exploratory model when the full four-label dataset is not ready, `--pilot
 
 ### Pilot lab BW_012 (demo, chưa phải benchmark)
 
-Bốn CSV của `BW_012` có cùng `session_id=BW_012` và chỉ có nhãn `Bandwidth_Hog`: probe 150 mẫu, VM1 150, VM2 168, VM3 150. Hãy chuẩn hóa/gộp ba VM với probe thành **một session**, không dùng `--separate-captures`. Thư mục `data/` bị Git ignore; ví dụ dưới đây nối phiên mới vào bộ lab hiện có `data\labeled_with_bw011.csv` (Normal: 6 session, ISP_Degradation: 1, Bandwidth_Hog: 3).
+Bốn CSV của `BW_012` có cùng `session_id=BW_012` và chỉ có nhãn `Bandwidth_Hog`: probe 150 mẫu, VM1 150, VM2 168, VM3 150. Hãy chuẩn hóa/gộp ba VM với probe thành **một session**, không dùng `--separate-captures`. Thư mục `data/` bị Git ignore; ví dụ dưới đây nối phiên mới vào bộ lab hiện có `data\labeled_with_bw011.csv` (Normal: 6 session, ISP_Degradation: 1, Bandwidth_Hog: 3). Sau khi nối có 2.850 hàng: Normal 720, ISP_Degradation 360, Bandwidth_Hog 1.770; không có BruteForce_Scan.
 
 ```powershell
 $lab = "C:\Users\Linh\Downloads\BW_012\BW_012"
