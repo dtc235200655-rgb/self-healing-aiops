@@ -1,0 +1,15 @@
+{
+  "evaluated_at": "2026-12-22T14:52:55.295382+00:00",
+  "scenario_id": "BH-01",
+  "alert_timestamp": "2026-12-22T14:05:00Z",
+  "label": "Bandwidth_Hog",
+  "severity": "Medium",
+  "proposed_action": {
+    "id": "collect_network_diagnostics",
+    "description": "Recommend collecting network diagnostics for operator review."
+  },
+  "approved": true,
+  "execution": "dry_run",
+  "executed": false,
+  "reason": "Allowlisted proposal only; no command was run."
+}
