@@ -1,6 +1,15 @@
+import re
 from typing import Any
 
 from .policy import check_action
+
+
+def _all_parts_in_cited(raw_value: str, cited: list[dict[str, str]]) -> bool:
+    parts = [p.strip() for p in re.split(r"\s*(?:,|;|\bvà\b|\band\b)\s*", raw_value.strip(), flags=re.IGNORECASE) if p.strip()]
+    if not parts:
+        return False
+    combined = "\n".join(item["text"] for item in cited).lower()
+    return all(part.lower() in combined for part in parts)
 
 
 def verify(
@@ -29,16 +38,12 @@ def verify(
         issues.append("Diagnosis cites an unknown evidence record.")
     if diagnosis.get("device") and (
         not isinstance(diagnosis["device"], str)
-        or not any(
-            diagnosis["device"] in item["text"] for item in cited
-        )
+        or not _all_parts_in_cited(diagnosis["device"], cited)
     ):
         issues.append("Reported device is not present in the cited evidence.")
     if diagnosis.get("ip") and (
         not isinstance(diagnosis["ip"], str)
-        or not any(
-            diagnosis["ip"] in item["text"] for item in cited
-        )
+        or not _all_parts_in_cited(diagnosis["ip"], cited)
     ):
         issues.append("Reported IP is not present in the cited evidence.")
     if not isinstance(diagnosis.get("summary"), str) or not diagnosis["summary"].strip():

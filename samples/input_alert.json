@@ -1,20 +1,14 @@
-﻿{
-  "scenario_id": "BF-01",
-  "timestamp": "2026-12-10T10:00:00",
-  "label": "BruteForce_Scan",
-  "probabilities": {
-    "Normal": 0.01,
-    "ISP_Degradation": 0.01,
-    "Bandwidth_Hog": 0.03,
-    "BruteForce_Scan": 0.95
-  },
-  "features": {
+{
+  "timestamp": "2026-12-21T10:00:00Z",
+  "telemetry": {
     "failed_login_count_10s": 48
   },
+  "history": [],
   "evidence": [
     {
+      "id": "example-log-1",
       "source": "Windows Security",
-      "event_id": 4625
+      "text": "Illustrative only: replace with an actual, timestamped event record before running the workflow."
     }
   ]
 }
