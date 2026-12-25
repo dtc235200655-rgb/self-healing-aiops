@@ -56,7 +56,7 @@ class Agent1MLTests(unittest.TestCase):
             csv_path = Path(tmpdir) / "train.csv"
             art_path = Path(tmpdir) / "model.joblib"
             pd.DataFrame(records).to_csv(csv_path, index=False)
-            metrics = train_model(csv_path, art_path)
+            metrics = train_model(csv_path, art_path, pilot=True)
             self.assertTrue(metrics["isolation_forest_enabled"])
             self.assertGreater(len(metrics["model_feature_columns"]), len(metrics["feature_columns"]))
 

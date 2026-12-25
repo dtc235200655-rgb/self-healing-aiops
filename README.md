@@ -4,18 +4,11 @@ MVP theo báo cáo: LightGBM đa lớp, `predict_proba`, giải thích SHAP top 
 
 ## Môi trường
 
-<<<<<<< HEAD
-Yêu cầu Python 3.15 (máy phát triển hiện đã cài Python 3.15.3). Tạo môi trường ảo và cài thư viện:
-
-```powershell
-python -m venv .venv
-=======
 Khuyến nghị Python 3.14 stable. Python 3.15.0a5 hiện có trên máy là bản alpha; các wheel NumPy và Pydantic cài được nhưng không nạp được do không tương thích ABI. Tạo/cập nhật `.venv` bằng Python 3.14 và cài các phụ thuộc:
 
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
->>>>>>> ea1a19f198f10edc7c15525751e3bfa23a43fa19
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip install -e .
 ```
@@ -114,9 +107,8 @@ self-healing-aiops validate-data --csv data\labeled.csv
 self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.joblib
 ```
 
-<<<<<<< HEAD
 Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Project hiện có dữ liệu pilot bốn lớp và script `train.py`; artifact tương thích với workflow live được lưu riêng tại `models\anomaly_model_live.joblib`. Pipeline CLI `train` ở trên vẫn dùng split tổng quát, còn `train.py` dùng các session cố định trong `data\raw\normal_01\data sa bàn`.
-=======
+
 For an exploratory model when the full four-label dataset is not ready, `--pilot` permits training on labels observed in the training split. Save it under a separate artifact name; the report lists labels missing from training/evaluation. A pilot artifact is not a substitute for the complete four-class model.
 
 ### Pilot lab từ 12 session mới
@@ -184,7 +176,6 @@ self-healing-aiops validate-data --csv data\telemetry.csv --time-column timestam
 ```
 
 Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Bộ pilot 12 session mới có dữ liệu cho cả bốn lớp; các capture cũ BW_012 là bộ thử trước, không nằm trong artifact pilot hiện tại. CSV và model cục bộ bị `.gitignore` loại khỏi Git.
->>>>>>> ea1a19f198f10edc7c15525751e3bfa23a43fa19
 
 ## Chạy workflow
 

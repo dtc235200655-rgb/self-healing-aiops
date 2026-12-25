@@ -180,9 +180,6 @@ def train_model(
     time_column: str = "timestamp",
     pilot: bool = False,
 ) -> dict[str, Any]:
-<<<<<<< HEAD
-    frame, base_features, _ = load_labeled_csv(
-=======
     readiness = validate_dataset(
         csv_path,
         label_column=label_column,
@@ -200,24 +197,18 @@ def train_model(
             "for non-empty train/validation/test splits."
         )
 
-    frame, feature_columns, _ = load_labeled_csv(
->>>>>>> ea1a19f198f10edc7c15525751e3bfa23a43fa19
+    frame, base_features, _ = load_labeled_csv(
         csv_path, label_column, session_column, time_column
     )
     if frame[label_column].nunique() < 2:
         raise ValueError("Training requires at least two observed labels.")
 
-<<<<<<< HEAD
     expanded_frame, model_features = build_temporal_features_df(
         frame, base_features, session_column, time_column
-=======
-    train_sessions, validation_sessions, test_sessions = split_sessions(
-        frame, session_column, time_column, label_column
->>>>>>> ea1a19f198f10edc7c15525751e3bfa23a43fa19
     )
 
     train_sessions, validation_sessions, test_sessions = split_sessions(
-        expanded_frame, session_column, time_column
+        expanded_frame, session_column, time_column, label_column
     )
     train = expanded_frame[expanded_frame[session_column].isin(train_sessions)]
     validation = expanded_frame[expanded_frame[session_column].isin(validation_sessions)]
@@ -241,7 +232,6 @@ def train_model(
         random_state=42,
         verbosity=-1,
     )
-<<<<<<< HEAD
     model.fit(train[model_features], train[label_column])
 
     calibrator = fit_calibrator(model, validation[model_features], validation[label_column])
@@ -249,14 +239,9 @@ def train_model(
 
     predictor = calibrator if calibrator is not None else model
     predictions = predictor.predict(test[model_features])
-    labels = sorted(expanded_frame[label_column].astype(str).unique())
-=======
-    model.fit(train[feature_columns], train[label_column])
-    predictions = model.predict(test[feature_columns])
     trained_labels = sorted(train[label_column].astype(str).unique())
     test_labels = sorted(test[label_column].astype(str).unique())
     evaluation_labels = sorted(set(trained_labels) | set(test_labels))
->>>>>>> ea1a19f198f10edc7c15525751e3bfa23a43fa19
     report = classification_report(
         test[label_column],
         predictions,
@@ -312,16 +297,9 @@ def train_model(
         "feature_columns": base_features,
         "model_feature_columns": model_features,
         "classes": [str(c) for c in model.classes_],
-    }
-<<<<<<< HEAD
-=======
-    artifact = {
-        "model": model,
-        "feature_columns": feature_columns,
         "training_mode": "pilot" if pilot else "full",
         "trained_labels": trained_labels,
     }
->>>>>>> ea1a19f198f10edc7c15525751e3bfa23a43fa19
     artifact_file = Path(artifact_path)
     artifact_file.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(artifact, artifact_file)
