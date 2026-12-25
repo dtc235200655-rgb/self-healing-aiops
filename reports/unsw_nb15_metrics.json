@@ -1,0 +1,111 @@
+{
+  "dataset": "UNSW-NB15",
+  "train_rows": 82332,
+  "test_rows": 175341,
+  "binary_macro_f1": 0.8897146462236847,
+  "binary_report": {
+    "0": {
+      "precision": 0.7659633885809235,
+      "recall": 0.9795714285714285,
+      "f1-score": 0.8596973757414764,
+      "support": 56000.0
+    },
+    "1": {
+      "precision": 0.9889707300142686,
+      "recall": 0.8595537158227264,
+      "f1-score": 0.9197319167058929,
+      "support": 119341.0
+    },
+    "accuracy": 0.8978846932548576,
+    "macro avg": {
+      "precision": 0.877467059297596,
+      "recall": 0.9195625721970775,
+      "f1-score": 0.8897146462236847,
+      "support": 175341.0
+    },
+    "weighted avg": {
+      "precision": 0.9177471649595049,
+      "recall": 0.8978846932548576,
+      "f1-score": 0.9005582249053026,
+      "support": 175341.0
+    }
+  },
+  "multiclass_macro_f1": 0.565393115419768,
+  "multiclass_report": {
+    "Analysis": {
+      "precision": 0.050239234449760764,
+      "recall": 0.0315,
+      "f1-score": 0.03872157344806392,
+      "support": 2000.0
+    },
+    "Backdoor": {
+      "precision": 0.13724137931034483,
+      "recall": 0.11397479954180985,
+      "f1-score": 0.12453066332916145,
+      "support": 1746.0
+    },
+    "DoS": {
+      "precision": 0.3418040457850407,
+      "recall": 0.7742987606001305,
+      "f1-score": 0.474254607201718,
+      "support": 12264.0
+    },
+    "Exploits": {
+      "precision": 0.8610371684905846,
+      "recall": 0.523073698080436,
+      "f1-score": 0.6507945379012277,
+      "support": 33393.0
+    },
+    "Fuzzers": {
+      "precision": 0.7175352232218638,
+      "recall": 0.23245710514738233,
+      "f1-score": 0.3511526479750779,
+      "support": 18184.0
+    },
+    "Generic": {
+      "precision": 0.9841317440087962,
+      "recall": 0.98455,
+      "f1-score": 0.9843408275741405,
+      "support": 40000.0
+    },
+    "Normal": {
+      "precision": 0.7972183383619104,
+      "recall": 0.9672678571428571,
+      "f1-score": 0.8740489733349469,
+      "support": 56000.0
+    },
+    "Reconnaissance": {
+      "precision": 0.8723290598290598,
+      "recall": 0.7782861500333619,
+      "f1-score": 0.8226285829429247,
+      "support": 10491.0
+    },
+    "Shellcode": {
+      "precision": 0.6525974025974026,
+      "recall": 0.7096204766107679,
+      "f1-score": 0.6799154334038054,
+      "support": 1133.0
+    },
+    "Worms": {
+      "precision": 0.6693548387096774,
+      "recall": 0.6384615384615384,
+      "f1-score": 0.6535433070866141,
+      "support": 130.0
+    },
+    "accuracy": 0.7645274065962895,
+    "macro avg": {
+      "precision": 0.608348843476444,
+      "recall": 0.5753490385618283,
+      "f1-score": 0.565393115419768,
+      "support": 175341.0
+    },
+    "weighted avg": {
+      "precision": 0.8002678852214611,
+      "recall": 0.7645274065962895,
+      "f1-score": 0.7530147018213075,
+      "support": 175341.0
+    }
+  },
+  "aligned_rate_prior_macro_f1": 0.6339691397789342,
+  "attached_to_live_artifact": true
+}

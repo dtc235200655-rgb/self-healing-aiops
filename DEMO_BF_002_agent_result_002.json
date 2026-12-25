@@ -1,0 +1,279 @@
+{
+  "request": {
+    "timestamp": "2026-12-24T18:22:17.545854+00:00",
+    "telemetry": {
+      "probe_rtt_ms": 0.336,
+      "probe_lost": 0.0,
+      "vm1_rx_bytes_rate": 178.2,
+      "vm1_tx_bytes_rate": 386.1,
+      "vm1_load1": 0.02,
+      "vm2_rx_bytes_rate": 6687.5,
+      "vm2_tx_bytes_rate": 5095.6,
+      "vm2_cpu_pct": 96.0,
+      "failed_login_10s": 32.0,
+      "vm3_rx_bytes_rate": 7464.4,
+      "vm3_tx_bytes_rate": 8439.6,
+      "vm3_load1": 0.25
+    },
+    "history": [
+      {
+        "timestamp": "2026-12-24T18:22:07.545738+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.306,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 178.2,
+          "vm1_tx_bytes_rate": 386.1,
+          "vm1_load1": 0.03,
+          "vm2_rx_bytes_rate": 5052.2,
+          "vm2_tx_bytes_rate": 4606.6,
+          "vm2_cpu_pct": 84.0,
+          "failed_login_10s": 26.0,
+          "vm3_rx_bytes_rate": 4879.2,
+          "vm3_tx_bytes_rate": 6010.9,
+          "vm3_load1": 0.3
+        }
+      },
+      {
+        "timestamp": "2026-12-24T18:22:08.545883+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.352,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 178.2,
+          "vm1_tx_bytes_rate": 386.1,
+          "vm1_load1": 0.03,
+          "vm2_rx_bytes_rate": 4649.5,
+          "vm2_tx_bytes_rate": 3468.8,
+          "vm2_cpu_pct": 100.0,
+          "failed_login_10s": 24.0,
+          "vm3_rx_bytes_rate": 3369.3,
+          "vm3_tx_bytes_rate": 4025.7,
+          "vm3_load1": 0.3
+        }
+      },
+      {
+        "timestamp": "2026-12-24T18:22:09.545776+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.357,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 178.2,
+          "vm1_tx_bytes_rate": 386.1,
+          "vm1_load1": 0.03,
+          "vm2_rx_bytes_rate": 4308.6,
+          "vm2_tx_bytes_rate": 5073.6,
+          "vm2_cpu_pct": 97.0,
+          "failed_login_10s": 28.0,
+          "vm3_rx_bytes_rate": 5085.1,
+          "vm3_tx_bytes_rate": 6076.2,
+          "vm3_load1": 0.3
+        }
+      },
+      {
+        "timestamp": "2026-12-24T18:22:10.545604+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.25,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 180.0,
+          "vm1_tx_bytes_rate": 390.0,
+          "vm1_load1": 0.03,
+          "vm2_rx_bytes_rate": 4308.6,
+          "vm2_tx_bytes_rate": 5073.6,
+          "vm2_cpu_pct": 97.0,
+          "failed_login_10s": 28.0,
+          "vm3_rx_bytes_rate": 3326.7,
+          "vm3_tx_bytes_rate": 5811.9,
+          "vm3_load1": 0.27
+        }
+      },
+      {
+        "timestamp": "2026-12-24T18:22:11.545768+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.25,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 178.2,
+          "vm1_tx_bytes_rate": 386.1,
+          "vm1_load1": 0.03,
+          "vm2_rx_bytes_rate": 3875.9,
+          "vm2_tx_bytes_rate": 3484.8,
+          "vm2_cpu_pct": 91.0,
+          "failed_login_10s": 28.0,
+          "vm3_rx_bytes_rate": 4915.8,
+          "vm3_tx_bytes_rate": 4224.8,
+          "vm3_load1": 0.27
+        }
+      },
+      {
+        "timestamp": "2026-12-24T18:22:12.545561+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.283,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 178.2,
+          "vm1_tx_bytes_rate": 386.1,
+          "vm1_load1": 0.03,
+          "vm2_rx_bytes_rate": 5632.4,
+          "vm2_tx_bytes_rate": 5227.7,
+          "vm2_cpu_pct": 93.0,
+          "failed_login_10s": 30.0,
+          "vm3_rx_bytes_rate": 4843.6,
+          "vm3_tx_bytes_rate": 6005.9,
+          "vm3_load1": 0.27
+        }
+      },
+      {
+        "timestamp": "2026-12-24T18:22:13.545760+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.313,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 180.0,
+          "vm1_tx_bytes_rate": 390.0,
+          "vm1_load1": 0.03,
+          "vm2_rx_bytes_rate": 5632.4,
+          "vm2_tx_bytes_rate": 5227.7,
+          "vm2_cpu_pct": 93.0,
+          "failed_login_10s": 30.0,
+          "vm3_rx_bytes_rate": 3641.6,
+          "vm3_tx_bytes_rate": 6118.8,
+          "vm3_load1": 0.27
+        }
+      },
+      {
+        "timestamp": "2026-12-24T18:22:14.545760+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.321,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 178.2,
+          "vm1_tx_bytes_rate": 386.1,
+          "vm1_load1": 0.03,
+          "vm2_rx_bytes_rate": 4808.5,
+          "vm2_tx_bytes_rate": 3433.8,
+          "vm2_cpu_pct": 100.0,
+          "failed_login_10s": 30.0,
+          "vm3_rx_bytes_rate": 4981.2,
+          "vm3_tx_bytes_rate": 4224.8,
+          "vm3_load1": 0.27
+        }
+      },
+      {
+        "timestamp": "2026-12-24T18:22:15.545349+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.324,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 178.2,
+          "vm1_tx_bytes_rate": 386.1,
+          "vm1_load1": 0.02,
+          "vm2_rx_bytes_rate": 4277.9,
+          "vm2_tx_bytes_rate": 4947.3,
+          "vm2_cpu_pct": 91.0,
+          "failed_login_10s": 31.0,
+          "vm3_rx_bytes_rate": 4826.0,
+          "vm3_tx_bytes_rate": 6066.0,
+          "vm3_load1": 0.25
+        }
+      },
+      {
+        "timestamp": "2026-12-24T18:22:16.545583+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.294,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 180.0,
+          "vm1_tx_bytes_rate": 390.0,
+          "vm1_load1": 0.02,
+          "vm2_rx_bytes_rate": 4277.9,
+          "vm2_tx_bytes_rate": 4947.3,
+          "vm2_cpu_pct": 91.0,
+          "failed_login_10s": 31.0,
+          "vm3_rx_bytes_rate": 8197.0,
+          "vm3_tx_bytes_rate": 10402.0,
+          "vm3_load1": 0.25
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "id": "DEMO_BF_002-live-telemetry",
+        "source": "Live VM telemetry",
+        "text": "Synchronized lab sample: label is not supplied to the agent; failed_login_10s=32.0, probe_rtt_ms=0.336, probe_lost=0.0."
+      }
+    ]
+  },
+  "context": {
+    "timestamp": "2026-12-24T18:22:17.545854+00:00",
+    "label": "BruteForce_Scan",
+    "confidence": 0.9969055792423579,
+    "probabilities": {
+      "Bandwidth_Hog": 0.0012230337310886342,
+      "BruteForce_Scan": 0.9969055792423579,
+      "ISP_Degradation": 0.001004778544406364,
+      "Normal": 0.0008666084821471514
+    },
+    "top_features": [
+      {
+        "feature": "vm2_tx_bytes_rate",
+        "value": 5095.6,
+        "baseline_delta_10s": 552.8666666666668,
+        "shap_impact": 7.597782501174353
+      },
+      {
+        "feature": "failed_login_10s",
+        "value": 32.0,
+        "baseline_delta_10s": 3.1111111111111107,
+        "shap_impact": 2.24822157839254
+      },
+      {
+        "feature": "vm3_rx_bytes_rate",
+        "value": 7464.4,
+        "baseline_delta_10s": 2665.9222222222215,
+        "shap_impact": 0.8121326801387558
+      }
+    ],
+    "baseline_delta": {
+      "probe_rtt_ms": 0.03111111111111109,
+      "probe_lost": 0.0,
+      "vm1_rx_bytes_rate": -0.5999999999999943,
+      "vm1_tx_bytes_rate": -1.3000000000000114,
+      "vm1_load1": -0.007777777777777776,
+      "vm2_rx_bytes_rate": 2046.2000000000007,
+      "vm2_tx_bytes_rate": 552.8666666666668,
+      "vm2_cpu_pct": 1.2222222222222285,
+      "failed_login_10s": 3.1111111111111107,
+      "vm3_rx_bytes_rate": 2665.9222222222215,
+      "vm3_tx_bytes_rate": 2555.5888888888894,
+      "vm3_load1": -0.022222222222222254
+    },
+    "uncertainty": {
+      "entropy": 0.03511255896959487,
+      "margin": 0.9956825455112692
+    },
+    "anomaly_score": 0.04684286156589923,
+    "is_ood": true
+  },
+  "diagnosis": {
+    "label": "BruteForce_Scan",
+    "summary": "Analyze telemetry showing a BruteForce_Scan anomaly with a confidence of 99.70% and a high probability of a BruteForce_Scan event.",
+    "device": null,
+    "ip": null,
+    "evidence_ids": [
+      "DEMO_BF_002-live-telemetry"
+    ],
+    "confidence": 0.9969055792423579
+  },
+  "action": {
+    "id": "collect_diagnostics",
+    "description": "Recommend collecting approved diagnostics and notifying an operator."
+  },
+  "guardian": {
+    "passed": true,
+    "issues": []
+  },
+  "feedback": "Reported device is not present in the cited evidence.",
+  "retry_count": 1,
+  "retry_requested": false,
+  "decision": {
+    "timestamp": "2026-12-24T18:22:24.502118+00:00",
+    "label": "BruteForce_Scan",
+    "action_id": "collect_diagnostics",
+    "approved": true,
+    "execution": "dry_run",
+    "executed": false,
+    "reason": "Approved for dry-run only."
+  }
+}

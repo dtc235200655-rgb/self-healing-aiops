@@ -1,0 +1,263 @@
+{
+  "input_files": [
+    "data\\raw\\sa_ban\\BF\\BF\\BF_001.csv",
+    "data\\raw\\sa_ban\\BF\\BF\\BF_002.csv",
+    "data\\raw\\sa_ban\\BF\\BF\\BF_003.csv",
+    "data\\raw\\sa_ban\\BW\\BW\\BW_013.csv",
+    "data\\raw\\sa_ban\\BW\\BW\\BW_014.csv",
+    "data\\raw\\sa_ban\\BW\\BW\\BW_015.csv",
+    "data\\raw\\sa_ban\\ISP\\ISP\\ISP_001.csv",
+    "data\\raw\\sa_ban\\ISP\\ISP\\ISP_002.csv",
+    "data\\raw\\sa_ban\\ISP\\ISP\\ISP_003.csv",
+    "data\\raw\\sa_ban\\NM\\NM\\NM_001.csv",
+    "data\\raw\\sa_ban\\NM\\NM\\NM_002.csv",
+    "data\\raw\\sa_ban\\NM\\NM\\NM_003.csv",
+    "data\\raw\\BW_011\\BW_011_merged.csv",
+    "data\\raw\\BW_012\\BW_012_merged.csv"
+  ],
+  "row_count": 2459,
+  "session_count": 14,
+  "class_counts": {
+    "Bandwidth_Hog": 578,
+    "BruteForce_Scan": 423,
+    "ISP_Degradation": 423,
+    "Normal": 1035
+  },
+  "sessions_by_class": {
+    "Bandwidth_Hog": [
+      "BW_011",
+      "BW_012",
+      "BW_013",
+      "BW_014",
+      "BW_015"
+    ],
+    "BruteForce_Scan": [
+      "BF_001",
+      "BF_002",
+      "BF_003"
+    ],
+    "ISP_Degradation": [
+      "ISP_001",
+      "ISP_002",
+      "ISP_003"
+    ],
+    "Normal": [
+      "BF_001",
+      "BF_002",
+      "BF_003",
+      "BW_013",
+      "BW_014",
+      "BW_015",
+      "ISP_001",
+      "ISP_002",
+      "ISP_003",
+      "NM_001",
+      "NM_002",
+      "NM_003"
+    ]
+  },
+  "feature_columns": [
+    "probe_rtt_ms",
+    "probe_lost",
+    "vm1_rx_bytes_rate",
+    "vm1_tx_bytes_rate",
+    "vm1_load1",
+    "vm1_mem_available_kb",
+    "vm2_rx_bytes_rate",
+    "vm2_tx_bytes_rate",
+    "vm2_cpu_pct",
+    "vm2_mem_available_mb",
+    "failed_login_10s",
+    "vm3_rx_bytes_rate",
+    "vm3_tx_bytes_rate",
+    "vm3_load1",
+    "vm3_mem_available_kb"
+  ],
+  "feature_missing_counts": {
+    "probe_rtt_ms": 3,
+    "probe_lost": 0,
+    "vm1_rx_bytes_rate": 0,
+    "vm1_tx_bytes_rate": 0,
+    "vm1_load1": 0,
+    "vm1_mem_available_kb": 0,
+    "vm2_rx_bytes_rate": 0,
+    "vm2_tx_bytes_rate": 0,
+    "vm2_cpu_pct": 0,
+    "vm2_mem_available_mb": 0,
+    "failed_login_10s": 155,
+    "vm3_rx_bytes_rate": 0,
+    "vm3_tx_bytes_rate": 0,
+    "vm3_load1": 0,
+    "vm3_mem_available_kb": 0
+  },
+  "pilot_scope": "four-class pilot from the provided scenario-bench CSVs",
+  "evaluation": "3-fold StratifiedGroupKFold; sessions are kept wholly within one fold",
+  "macro_f1_oof": 0.9579703455119017,
+  "per_class_oof": {
+    "Bandwidth_Hog": {
+      "precision": 0.8395245170876672,
+      "recall": 0.9775086505190311,
+      "f1-score": 0.903277378097522,
+      "support": 578.0
+    },
+    "BruteForce_Scan": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 423.0
+    },
+    "ISP_Degradation": {
+      "precision": 0.9929078014184397,
+      "recall": 0.9929078014184397,
+      "f1-score": 0.9929078014184397,
+      "support": 423.0
+    },
+    "Normal": {
+      "precision": 0.9829787234042553,
+      "recall": 0.8927536231884058,
+      "f1-score": 0.9356962025316455,
+      "support": 1035.0
+    },
+    "accuracy": 0.9483529890199268,
+    "macro avg": {
+      "precision": 0.9538527604775906,
+      "recall": 0.9657925187814691,
+      "f1-score": 0.9579703455119017,
+      "support": 2459.0
+    },
+    "weighted avg": {
+      "precision": 0.9538951401382983,
+      "recall": 0.9483529890199268,
+      "f1-score": 0.948979216820098,
+      "support": 2459.0
+    }
+  },
+  "confusion_matrix_oof": [
+    [
+      565,
+      0,
+      0,
+      13
+    ],
+    [
+      0,
+      423,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      420,
+      3
+    ],
+    [
+      108,
+      0,
+      3,
+      924
+    ]
+  ],
+  "class_labels": [
+    "Bandwidth_Hog",
+    "BruteForce_Scan",
+    "ISP_Degradation",
+    "Normal"
+  ],
+  "folds": [
+    {
+      "fold": 1,
+      "train_sessions": [
+        "BF_002",
+        "BF_003",
+        "BW_012",
+        "BW_014",
+        "BW_015",
+        "ISP_002",
+        "ISP_003",
+        "NM_002",
+        "NM_003"
+      ],
+      "test_sessions": [
+        "BF_001",
+        "BW_011",
+        "BW_013",
+        "ISP_001",
+        "NM_001"
+      ],
+      "train_rows": 1583,
+      "test_rows": 876,
+      "test_samples_by_class": {
+        "Bandwidth_Hog": 249,
+        "BruteForce_Scan": 141,
+        "ISP_Degradation": 141,
+        "Normal": 345
+      }
+    },
+    {
+      "fold": 2,
+      "train_sessions": [
+        "BF_001",
+        "BF_003",
+        "BW_011",
+        "BW_013",
+        "BW_015",
+        "ISP_001",
+        "ISP_003",
+        "NM_001",
+        "NM_003"
+      ],
+      "test_sessions": [
+        "BF_002",
+        "BW_012",
+        "BW_014",
+        "ISP_002",
+        "NM_002"
+      ],
+      "train_rows": 1644,
+      "test_rows": 815,
+      "test_samples_by_class": {
+        "Bandwidth_Hog": 188,
+        "BruteForce_Scan": 141,
+        "ISP_Degradation": 141,
+        "Normal": 345
+      }
+    },
+    {
+      "fold": 3,
+      "train_sessions": [
+        "BF_001",
+        "BF_002",
+        "BW_011",
+        "BW_012",
+        "BW_013",
+        "BW_014",
+        "ISP_001",
+        "ISP_002",
+        "NM_001",
+        "NM_002"
+      ],
+      "test_sessions": [
+        "BF_003",
+        "BW_015",
+        "ISP_003",
+        "NM_003"
+      ],
+      "train_rows": 1691,
+      "test_rows": 768,
+      "test_samples_by_class": {
+        "Bandwidth_Hog": 141,
+        "BruteForce_Scan": 141,
+        "ISP_Degradation": 141,
+        "Normal": 345
+      }
+    }
+  ],
+  "limitations": [
+    "The scenario-bench inputs contain three distinct sessions for each attack class; BW_011 and BW_012 add two manually collected Bandwidth_Hog sessions.",
+    "BW_012 has only 47 time-aligned merged rows because its probe started late.",
+    "BW_011/BW_012 lack failed_login_10s; those feature values remain missing for those sessions.",
+    "ISP_001 contains three missing probe_rtt_ms values; LightGBM receives them as missing values.",
+    "No public benchmark dataset is included in this training input."
+  ]
+}

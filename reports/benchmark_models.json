@@ -1,0 +1,87 @@
+{
+  "model_comparison": [
+    {
+      "model": "LogisticRegression (12 raw)",
+      "features": 12,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "log_loss": 0.0117,
+      "brier_score": 0.0007,
+      "latency_ms_per_sample": 0.0014
+    },
+    {
+      "model": "LogisticRegression (60 temporal)",
+      "features": 60,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "log_loss": 0.01,
+      "brier_score": 0.0006,
+      "latency_ms_per_sample": 0.0019
+    },
+    {
+      "model": "RandomForest (12 raw)",
+      "features": 12,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "log_loss": 0.1559,
+      "brier_score": 0.0702,
+      "latency_ms_per_sample": 0.0367
+    },
+    {
+      "model": "RandomForest (60 temporal)",
+      "features": 60,
+      "accuracy": 0.9987,
+      "macro_f1": 0.9987,
+      "log_loss": 0.1903,
+      "brier_score": 0.0821,
+      "latency_ms_per_sample": 0.0361
+    },
+    {
+      "model": "LightGBM (12 raw, uncalibrated)",
+      "features": 12,
+      "accuracy": 0.9974,
+      "macro_f1": 0.9975,
+      "log_loss": 0.1308,
+      "brier_score": 0.0931,
+      "latency_ms_per_sample": 0.004
+    },
+    {
+      "model": "LightGBM (60 temporal, uncalibrated)",
+      "features": 60,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "log_loss": 0.0089,
+      "brier_score": 0.0007,
+      "latency_ms_per_sample": 0.0065
+    },
+    {
+      "model": "LightGBM (60 temporal + Calibration) [Agent 1]",
+      "features": 60,
+      "accuracy": 0.9961,
+      "macro_f1": 0.9952,
+      "log_loss": 0.031,
+      "brier_score": 0.0098,
+      "latency_ms_per_sample": 0.0092
+    }
+  ],
+  "leave_one_attack_out": [
+    {
+      "unseen_attack": "BruteForce_Scan",
+      "test_samples": 141,
+      "supervised_missed_as_normal_rate": 1.0,
+      "isolation_forest_ood_detection_rate": 0.0709
+    },
+    {
+      "unseen_attack": "Bandwidth_Hog",
+      "test_samples": 141,
+      "supervised_missed_as_normal_rate": 1.0,
+      "isolation_forest_ood_detection_rate": 0.1489
+    },
+    {
+      "unseen_attack": "ISP_Degradation",
+      "test_samples": 141,
+      "supervised_missed_as_normal_rate": 1.0,
+      "isolation_forest_ood_detection_rate": 0.0
+    }
+  ]
+}

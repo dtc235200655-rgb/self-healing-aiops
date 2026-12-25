@@ -1,0 +1,2 @@
+{"timestamp": "2026-12-24T18:21:10.483573+00:00", "label": "BruteForce_Scan", "action_id": "collect_diagnostics", "approved": true, "execution": "dry_run", "executed": false, "reason": "Approved for dry-run only."}
+{"timestamp": "2026-12-24T18:22:24.502118+00:00", "label": "BruteForce_Scan", "action_id": "collect_diagnostics", "approved": true, "execution": "dry_run", "executed": false, "reason": "Approved for dry-run only."}

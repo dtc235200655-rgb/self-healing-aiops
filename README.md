@@ -4,18 +4,18 @@ MVP theo báo cáo: LightGBM đa lớp, `predict_proba`, giải thích SHAP top 
 
 ## Môi trường
 
-Khuyến nghị Python 3.14 stable. Cài thư viện:
+Yêu cầu Python 3.15 (máy phát triển hiện đã cài Python 3.15.3). Tạo môi trường ảo và cài thư viện:
 
 ```powershell
-py -3.14 -m venv .venv314
-.\.venv314\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv314\Scripts\python.exe -m pip install -e .
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -e .
 ```
 
 Chạy kiểm thử:
 
 ```powershell
-.\.venv314\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
 ## Huấn luyện và đánh giá
@@ -32,7 +32,7 @@ self-healing-aiops validate-data --csv data\labeled.csv
 self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.joblib
 ```
 
-Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Không có CSV trong workspace hiện tại nên chưa có model hay kết quả thực nghiệm nào được tạo.
+Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Project hiện có dữ liệu pilot bốn lớp và script `train.py`; artifact tương thích với workflow live được lưu riêng tại `models\anomaly_model_live.joblib`. Pipeline CLI `train` ở trên vẫn dùng split tổng quát, còn `train.py` dùng các session cố định trong `data\raw\normal_01\data sa bàn`.
 
 ## Chạy workflow
 
@@ -58,7 +58,7 @@ Input JSON có dạng:
 self-healing-aiops run --input data\request.json
 ```
 
-Ollama phải chạy trên máy cục bộ và có model tương ứng, mặc định `qwen2.5:7b`. Chỉ log/bằng chứng được cung cấp trong JSON được gửi cho Ollama; URL không phải localhost bị từ chối. Guardian kiểm tra nhãn, trích dẫn evidence, thiết bị/IP và action allowlist; nếu thất bại, workflow thử lại tối đa một lần rồi chặn. Policy ghi quyết định vào `data\audit.jsonl`; trạng thái luôn là dry-run.
+Ollama phải chạy trên máy cục bộ và có model tương ứng, mặc định `qwen2.5:3b-instruct` (model đã có trên máy phát triển). Chỉ log/bằng chứng được cung cấp trong JSON được gửi cho Ollama; URL không phải localhost bị từ chối. Guardian kiểm tra nhãn, trích dẫn evidence, thiết bị/IP và action allowlist; nếu thất bại, workflow thử lại tối đa một lần rồi chặn. Policy ghi quyết định vào `data\audit.jsonl`; trạng thái luôn là dry-run.
 
 SHAP là đóng góp vào dự đoán, không chứng minh quan hệ nhân quả. Baseline delta chỉ dùng các mẫu lịch sử trong 10 giây trước timestamp; nếu không có mẫu phù hợp, giá trị delta là `null`.
 ## Đánh giá mô hình và tiêu chí nghiệm thu
@@ -82,3 +82,37 @@ SHAP là đóng góp vào dự đoán, không chứng minh quan hệ nhân quả
 - src/: mã xử lý dữ liệu, huấn luyện LightGBM, tính SHAP và schema.
 - tests/: bộ kiểm thử đơn vị và kiểm tra hợp đồng JSON.
 - models/: lưu trọng số mô hình và bộ chuẩn hóa đã khớp trên tập train.
+
+## Demo live trên sa bàn ba VM
+
+`tools\thu_du_lieu_live.py` lấy counter trực tiếp qua SSH từ VM1/VM2/VM3 và probe, rồi phân loại từng giây bằng artifact joblib. Terminal cập nhật dashboard liên tục. Chế độ thu kịch bản vẫn lưu các mẫu bất thường để đối chiếu; chế độ `watch` chạy vô hạn, không tạo traffic và chỉ lưu các mẫu mà model dự đoán khác `Normal` vào file CSV theo ngày UTC. Các mẫu Normal vẫn được giữ trong history trong bộ nhớ để tính baseline/SHAP.
+
+Tạo/cập nhật artifact workflow mà không ghi đè `model_lgbm.txt` hay `alerts_sample.json`:
+
+```powershell
+.\.venv\Scripts\python.exe .\train.py --data "data\raw\normal_01\data sa bàn" --artifact models\anomaly_model_live.joblib --joblib-only
+```
+
+Ví dụ demo brute-force trong mạng lab, có 45 giây baseline, 150 giây kịch bản và 45 giây sau kịch bản:
+
+```powershell
+.\.venv\Scripts\python.exe .\tools\thu_du_lieu_live.py LIVE_BF_002 brute --before 60 --load 180 --after 60 --live-model models\anomaly_model_live.joblib --live-agent --anomaly-streak 3
+```
+
+Lệnh cần chạy từ thư mục gốc project. SSH key phải được nạp sẵn để `BatchMode=yes` đăng nhập không hỏi mật khẩu; Ollama phải đang chạy trên máy host. Mỗi session ID chỉ dùng một lần vì file CSV được tạo theo chế độ không ghi đè. Kịch bản `brute` tạo các lần SSH đăng nhập thất bại từ VM3 tới VM2 của lab; chỉ chạy trong sa bàn được phép. Output gồm `<SESSION>.csv`, `<SESSION>_agent_result.json` và audit JSONL. Action hiện vẫn là dry-run, không tự thay đổi mạng.
+
+## Giám sát liên tục 24/7
+
+
+Chạy giám sát liên tục từ PowerShell (dùng session ID cố định; CSV chỉ xuất hiện khi có cảnh báo):
+
+```powershell
+while ($true) {
+  .\.venv\Scripts\python.exe .\tools\thu_du_lieu_live.py WATCH_24_7 watch --live-model models\anomaly_model_live.joblib --live-agent --anomaly-streak 3
+  if ($LASTEXITCODE -eq 0) { break }
+  Write-Warning "Collector dừng hoặc mất SSH; thử kết nối lại sau 5 giây."
+  Start-Sleep -Seconds 5
+}
+```
+
+Dừng bằng `Ctrl+C`. Khi có bất thường, file được lưu dạng `WATCH_24_7_YYYYMMDD.csv`; kết quả Qwen/Guardian được lưu cạnh project. Máy Windows, mạng và các VM phải luôn bật, không sleep; để tự khởi chạy sau reboot cần cấu hình Windows Task Scheduler. `--live-agent` yêu cầu Ollama đang chạy. Hành động của Guardian vẫn là dry-run.

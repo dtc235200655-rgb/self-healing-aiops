@@ -30,7 +30,7 @@ def main() -> None:
     run.add_argument("--model", default="models/anomaly_model.joblib")
     run.add_argument("--policy", default="configs/policy.yaml")
     run.add_argument("--audit", default="data/audit.jsonl")
-    run.add_argument("--ollama-model", default="qwen2.5:7b")
+    run.add_argument("--ollama-model", default="qwen2.5:3b-instruct")
     run.add_argument("--ollama-url", default="http://localhost:11434")
     args = parser.parse_args()
 

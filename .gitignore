@@ -14,3 +14,7 @@ logs/
 *.egg-info/
 build/
 dist/
+Archive.zip
+data/public/
+!reports/logs/
+!reports/logs/*.log

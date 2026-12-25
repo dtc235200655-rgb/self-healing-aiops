@@ -74,6 +74,24 @@ class PolicyAndGuardianTests(unittest.TestCase):
             any("device" in issue.lower() for issue in result["issues"])
         )
 
+    def test_guardian_accepts_multiple_grounded_ips_and_rejects_ungrounded_one(self) -> None:
+        context = {"label": "BruteForce_Scan"}
+        evidence = [{"id": "log-1", "source": "syslog", "text": "Traffic between VM3 (192.168.10.20) and VM2 (192.168.10.10)."}]
+        ok_diag = {
+            "label": "BruteForce_Scan",
+            "summary": "Brute force traffic observed.",
+            "device": "VM3, VM2",
+            "ip": "192.168.10.20, 192.168.10.10",
+            "evidence_ids": ["log-1"],
+            "confidence": 0.9,
+        }
+        self.assertTrue(verify(context, ok_diag, {"id": "collect_diagnostics"}, evidence, POLICY)["passed"])
+
+        bad_diag = {**ok_diag, "ip": "192.168.10.20, 10.99.99.99"}
+        bad_res = verify(context, bad_diag, {"id": "collect_diagnostics"}, evidence, POLICY)
+        self.assertFalse(bad_res["passed"])
+        self.assertTrue(any("ip" in issue.lower() for issue in bad_res["issues"]))
+
 
 if __name__ == "__main__":
     unittest.main()

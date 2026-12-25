@@ -1,0 +1,229 @@
+{
+  "timestamp": "2026-12-24T13:54:00.687944+00:00",
+  "telemetry": {
+    "probe_rtt_ms": 0.259,
+    "probe_lost": 0.0,
+    "vm1_rx_bytes_rate": 60.0,
+    "vm1_tx_bytes_rate": 130.0,
+    "vm1_load1": 0.0,
+    "vm1_mem_available_kb": 588292.0,
+    "vm2_rx_bytes_rate": 7622.3,
+    "vm2_tx_bytes_rate": 6844.6,
+    "vm2_cpu_pct": 35.0,
+    "vm2_mem_available_mb": 65.0,
+    "failed_login_10s": 44.0,
+    "vm3_rx_bytes_rate": 7226.7,
+    "vm3_tx_bytes_rate": 7908.9,
+    "vm3_load1": 0.05,
+    "vm3_mem_available_kb": 844960.0
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-24T13:53:50.687503+00:00",
+      "telemetry": {
+        "probe_rtt_ms": 0.308,
+        "probe_lost": 0.0,
+        "vm1_rx_bytes_rate": 59.4,
+        "vm1_tx_bytes_rate": 128.7,
+        "vm1_load1": 0.0,
+        "vm1_mem_available_kb": 588292.0,
+        "vm2_rx_bytes_rate": 5756.2,
+        "vm2_tx_bytes_rate": 5339.3,
+        "vm2_cpu_pct": 63.0,
+        "vm2_mem_available_mb": 71.0,
+        "failed_login_10s": 46.0,
+        "vm3_rx_bytes_rate": 5032.0,
+        "vm3_tx_bytes_rate": 5612.0,
+        "vm3_load1": 0.06,
+        "vm3_mem_available_kb": 846648.0
+      }
+    },
+    {
+      "timestamp": "2026-12-24T13:53:51.687853+00:00",
+      "telemetry": {
+        "probe_rtt_ms": 0.399,
+        "probe_lost": 0.0,
+        "vm1_rx_bytes_rate": 59.4,
+        "vm1_tx_bytes_rate": 128.7,
+        "vm1_load1": 0.0,
+        "vm1_mem_available_kb": 588292.0,
+        "vm2_rx_bytes_rate": 7943.9,
+        "vm2_tx_bytes_rate": 7571.8,
+        "vm2_cpu_pct": 40.0,
+        "vm2_mem_available_mb": 71.0,
+        "failed_login_10s": 42.0,
+        "vm3_rx_bytes_rate": 5218.8,
+        "vm3_tx_bytes_rate": 7644.6,
+        "vm3_load1": 0.06,
+        "vm3_mem_available_kb": 846412.0
+      }
+    },
+    {
+      "timestamp": "2026-12-24T13:53:52.687577+00:00",
+      "telemetry": {
+        "probe_rtt_ms": 0.38,
+        "probe_lost": 0.0,
+        "vm1_rx_bytes_rate": 59.4,
+        "vm1_tx_bytes_rate": 128.7,
+        "vm1_load1": 0.0,
+        "vm1_mem_available_kb": 588292.0,
+        "vm2_rx_bytes_rate": 6018.5,
+        "vm2_tx_bytes_rate": 5492.2,
+        "vm2_cpu_pct": 53.0,
+        "vm2_mem_available_mb": 71.0,
+        "failed_login_10s": 44.0,
+        "vm3_rx_bytes_rate": 7063.4,
+        "vm3_tx_bytes_rate": 6057.4,
+        "vm3_load1": 0.06,
+        "vm3_mem_available_kb": 846408.0
+      }
+    },
+    {
+      "timestamp": "2026-12-24T13:53:53.687870+00:00",
+      "telemetry": {
+        "probe_rtt_ms": 0.67,
+        "probe_lost": 0.0,
+        "vm1_rx_bytes_rate": 60.0,
+        "vm1_tx_bytes_rate": 130.0,
+        "vm1_load1": 0.0,
+        "vm1_mem_available_kb": 588292.0,
+        "vm2_rx_bytes_rate": 6018.5,
+        "vm2_tx_bytes_rate": 5492.2,
+        "vm2_cpu_pct": 53.0,
+        "vm2_mem_available_mb": 71.0,
+        "failed_login_10s": 44.0,
+        "vm3_rx_bytes_rate": 5032.0,
+        "vm3_tx_bytes_rate": 5612.0,
+        "vm3_load1": 0.06,
+        "vm3_mem_available_kb": 846408.0
+      }
+    },
+    {
+      "timestamp": "2026-12-24T13:53:54.687866+00:00",
+      "telemetry": {
+        "probe_rtt_ms": 0.371,
+        "probe_lost": 0.0,
+        "vm1_rx_bytes_rate": 59.4,
+        "vm1_tx_bytes_rate": 128.7,
+        "vm1_load1": 0.0,
+        "vm1_mem_available_kb": 588292.0,
+        "vm2_rx_bytes_rate": 6209.6,
+        "vm2_tx_bytes_rate": 5616.3,
+        "vm2_cpu_pct": 42.0,
+        "vm2_mem_available_mb": 64.0,
+        "failed_login_10s": 48.0,
+        "vm3_rx_bytes_rate": 5284.2,
+        "vm3_tx_bytes_rate": 7644.6,
+        "vm3_load1": 0.06,
+        "vm3_mem_available_kb": 846172.0
+      }
+    },
+    {
+      "timestamp": "2026-12-24T13:53:55.687875+00:00",
+      "telemetry": {
+        "probe_rtt_ms": 0.235,
+        "probe_lost": 0.0,
+        "vm1_rx_bytes_rate": 59.4,
+        "vm1_tx_bytes_rate": 128.7,
+        "vm1_load1": 0.0,
+        "vm1_mem_available_kb": 588292.0,
+        "vm2_rx_bytes_rate": 6053.0,
+        "vm2_tx_bytes_rate": 5523.7,
+        "vm2_cpu_pct": 51.0,
+        "vm2_mem_available_mb": 68.0,
+        "failed_login_10s": 44.0,
+        "vm3_rx_bytes_rate": 7134.0,
+        "vm3_tx_bytes_rate": 6118.0,
+        "vm3_load1": 0.06,
+        "vm3_mem_available_kb": 845980.0
+      }
+    },
+    {
+      "timestamp": "2026-12-24T13:53:56.687506+00:00",
+      "telemetry": {
+        "probe_rtt_ms": 0.364,
+        "probe_lost": 0.0,
+        "vm1_rx_bytes_rate": 60.0,
+        "vm1_tx_bytes_rate": 130.0,
+        "vm1_load1": 0.0,
+        "vm1_mem_available_kb": 588292.0,
+        "vm2_rx_bytes_rate": 6063.5,
+        "vm2_tx_bytes_rate": 5585.5,
+        "vm2_cpu_pct": 51.0,
+        "vm2_mem_available_mb": 69.0,
+        "failed_login_10s": 44.0,
+        "vm3_rx_bytes_rate": 4982.2,
+        "vm3_tx_bytes_rate": 5556.4,
+        "vm3_load1": 0.06,
+        "vm3_mem_available_kb": 845928.0
+      }
+    },
+    {
+      "timestamp": "2026-12-24T13:53:57.687690+00:00",
+      "telemetry": {
+        "probe_rtt_ms": 0.403,
+        "probe_lost": 0.0,
+        "vm1_rx_bytes_rate": 59.4,
+        "vm1_tx_bytes_rate": 128.7,
+        "vm1_load1": 0.0,
+        "vm1_mem_available_kb": 588292.0,
+        "vm2_rx_bytes_rate": 6063.5,
+        "vm2_tx_bytes_rate": 5585.5,
+        "vm2_cpu_pct": 51.0,
+        "vm2_mem_available_mb": 69.0,
+        "failed_login_10s": 44.0,
+        "vm3_rx_bytes_rate": 5218.8,
+        "vm3_tx_bytes_rate": 7644.6,
+        "vm3_load1": 0.06,
+        "vm3_mem_available_kb": 845688.0
+      }
+    },
+    {
+      "timestamp": "2026-12-24T13:53:58.687534+00:00",
+      "telemetry": {
+        "probe_rtt_ms": 0.403,
+        "probe_lost": 0.0,
+        "vm1_rx_bytes_rate": 59.4,
+        "vm1_tx_bytes_rate": 128.7,
+        "vm1_load1": 0.0,
+        "vm1_mem_available_kb": 588292.0,
+        "vm2_rx_bytes_rate": 5937.6,
+        "vm2_tx_bytes_rate": 5322.2,
+        "vm2_cpu_pct": 35.0,
+        "vm2_mem_available_mb": 64.0,
+        "failed_login_10s": 50.0,
+        "vm3_rx_bytes_rate": 7068.0,
+        "vm3_tx_bytes_rate": 6118.0,
+        "vm3_load1": 0.06,
+        "vm3_mem_available_kb": 845448.0
+      }
+    },
+    {
+      "timestamp": "2026-12-24T13:53:59.687607+00:00",
+      "telemetry": {
+        "probe_rtt_ms": 0.249,
+        "probe_lost": 0.0,
+        "vm1_rx_bytes_rate": 59.4,
+        "vm1_tx_bytes_rate": 128.7,
+        "vm1_load1": 0.0,
+        "vm1_mem_available_kb": 588292.0,
+        "vm2_rx_bytes_rate": 7622.3,
+        "vm2_tx_bytes_rate": 6844.6,
+        "vm2_cpu_pct": 35.0,
+        "vm2_mem_available_mb": 65.0,
+        "failed_login_10s": 44.0,
+        "vm3_rx_bytes_rate": 4924.8,
+        "vm3_tx_bytes_rate": 5793.1,
+        "vm3_load1": 0.05,
+        "vm3_mem_available_kb": 845208.0
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "bf-003-vm2-telemetry",
+      "source": "VM2 telemetry",
+      "text": "Captured BF_003 telemetry window reports failed_login_10s=44."
+    }
+  ]
+}

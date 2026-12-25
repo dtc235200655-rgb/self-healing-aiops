@@ -1,0 +1,98 @@
+[
+  {
+    "session_id": "BW_015",
+    "ts": "2026-12-24T14:03:23.391408+00:00",
+    "label": "Bandwidth_Hog",
+    "confidence": 0.5047,
+    "predict_proba": {
+      "Bandwidth_Hog": 0.5047,
+      "BruteForce_Scan": 0.4953,
+      "ISP_Degradation": 0.0,
+      "Normal": 0.0
+    },
+    "top_features": [
+      {
+        "feature": "vm2_rx_bytes_rate",
+        "value": 6608443.3,
+        "baseline": 123.4,
+        "shap_impact": 11.1476
+      },
+      {
+        "feature": "vm2_tx_bytes_rate",
+        "value": 7013.8,
+        "baseline": 169.5,
+        "shap_impact": 0.0196
+      },
+      {
+        "feature": "vm1_load1",
+        "value": 0.0,
+        "baseline": 0.0,
+        "shap_impact": -0.0006
+      }
+    ]
+  },
+  {
+    "session_id": "BF_003",
+    "ts": "2026-12-24T13:53:40.687820+00:00",
+    "label": "BruteForce_Scan",
+    "confidence": 1.0,
+    "predict_proba": {
+      "Bandwidth_Hog": 0.0,
+      "BruteForce_Scan": 1.0,
+      "ISP_Degradation": 0.0,
+      "Normal": 0.0
+    },
+    "top_features": [
+      {
+        "feature": "vm2_tx_bytes_rate",
+        "value": 5763.4,
+        "baseline": 173.6,
+        "shap_impact": 11.1432
+      },
+      {
+        "feature": "vm1_load1",
+        "value": 0.0,
+        "baseline": 0.0,
+        "shap_impact": -0.0007
+      },
+      {
+        "feature": "vm3_load1",
+        "value": 0.07,
+        "baseline": 0.01,
+        "shap_impact": 0.0005
+      }
+    ]
+  },
+  {
+    "session_id": "ISP_003",
+    "ts": "2026-12-24T13:45:47.946329+00:00",
+    "label": "ISP_Degradation",
+    "confidence": 1.0,
+    "predict_proba": {
+      "Bandwidth_Hog": 0.0,
+      "BruteForce_Scan": 0.0,
+      "ISP_Degradation": 1.0,
+      "Normal": 0.0
+    },
+    "top_features": [
+      {
+        "feature": "probe_rtt_ms",
+        "value": 151.0,
+        "baseline": 0.306,
+        "shap_impact": 11.2076
+      },
+      {
+        "feature": "vm3_rx_bytes_rate",
+        "value": 218.0,
+        "baseline": 216.9,
+        "shap_impact": 0.0005
+      },
+      {
+        "feature": "vm3_load1",
+        "value": 0.15,
+        "baseline": 0.095,
+        "shap_impact": 0.0001
+      }
+    ]
+  }
+]

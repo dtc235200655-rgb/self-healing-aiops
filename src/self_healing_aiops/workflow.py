@@ -14,7 +14,7 @@ def build_workflow(
     model_path: str | Path,
     policy_path: str | Path,
     audit_path: str | Path = "data/audit.jsonl",
-    ollama_model: str = "qwen2.5:7b",
+    ollama_model: str = "qwen2.5:3b-instruct",
     ollama_url: str = "http://localhost:11434",
     diagnosis_function: Callable[..., dict[str, Any]] = diagnose_with_ollama,
 ):

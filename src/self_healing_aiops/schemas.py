@@ -14,6 +14,9 @@ class AnomalyContext(TypedDict):
     probabilities: dict[str, float]
     top_features: list[dict[str, Any]]
     baseline_delta: dict[str, float | None]
+    anomaly_score: NotRequired[float | None]
+    is_ood: NotRequired[bool | None]
+    uncertainty: NotRequired[dict[str, float]]
 
 
 class Diagnosis(TypedDict):
