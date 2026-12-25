@@ -1,0 +1,54 @@
+version: 1
+execution_enabled: false
+allowed_actions:
+  - id: no_action
+    labels: [Normal]
+    description: No remediation is needed.
+  - id: collect_diagnostics
+    labels: [ISP_Degradation, Bandwidth_Hog, BruteForce_Scan]
+    description: Recommend collecting approved diagnostics and notifying an operator.
+  - id: review_auth_events
+    labels: [BruteForce_Scan]
+    description: Review authentication events; no account or network changes.
+  - id: collect_auth_diagnostics
+    labels: [BruteForce_Scan]
+    description: Recommend collecting authentication diagnostics for operator review.
+  - id: escalate_security_operator
+    labels: [BruteForce_Scan]
+    description: Notify the security operator for manual assessment.
+  - id: review_bandwidth_metrics
+    labels: [Bandwidth_Hog]
+    description: Review bandwidth metrics; no traffic shaping or blocking.
+  - id: collect_network_diagnostics
+    labels: [Bandwidth_Hog]
+    description: Recommend collecting network diagnostics for operator review.
+  - id: review_uplink_metrics
+    labels: [ISP_Degradation]
+    description: Review uplink health metrics; no route changes.
+  - id: collect_uplink_diagnostics
+    labels: [ISP_Degradation]
+    description: Recommend collecting uplink diagnostics for operator review.
+  - id: escalate_network_operator
+    labels: [ISP_Degradation, Bandwidth_Hog]
+    description: Notify the network operator for manual assessment.
+recommendations:
+  Normal: no_action
+  ISP_Degradation: collect_diagnostics
+  Bandwidth_Hog: collect_diagnostics
+  BruteForce_Scan: collect_diagnostics
+alert_recommendations:
+  BruteForce_Scan:
+    Critical: escalate_security_operator
+    High: escalate_security_operator
+    Medium: collect_auth_diagnostics
+    Low: review_auth_events
+  Bandwidth_Hog:
+    Critical: escalate_network_operator
+    High: escalate_network_operator
+    Medium: collect_network_diagnostics
+    Low: review_bandwidth_metrics
+  ISP_Degradation:
+    Critical: escalate_network_operator
+    High: escalate_network_operator
+    Medium: collect_uplink_diagnostics
+    Low: review_uplink_metrics
