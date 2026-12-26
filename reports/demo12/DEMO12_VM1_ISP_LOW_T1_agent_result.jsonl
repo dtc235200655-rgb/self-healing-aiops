@@ -1,0 +1,2 @@
+{"timestamp": "2026-12-25T18:06:24.525855+00:00", "label": "ISP_Degradation", "action_id": "collect_diagnostics", "approved": true, "execution": "dry_run", "executed": false, "reason": "Approved for dry-run only."}
+{"timestamp": "2026-12-25T18:06:32.247671+00:00", "label": "ISP_Degradation", "action_id": "collect_diagnostics", "approved": true, "execution": "dry_run", "executed": false, "reason": "Approved for dry-run only."}

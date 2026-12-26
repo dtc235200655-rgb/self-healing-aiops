@@ -256,15 +256,24 @@ function renderAgentData(d) {
   document.getElementById('card1').className = 'agent-card ' + (isNormal ? 'active-ok' : 'active-alert');
   document.getElementById('b1').className = 'badge ' + (isNormal ? 'ok' : 'alert');
   document.getElementById('b1').textContent = lbl;
-  let shapHtml = '';
+  const probs = ctx.probabilities || {};
+  const classOrder = ['BruteForce_Scan', 'Bandwidth_Hog', 'ISP_Degradation', 'Normal'];
+  let probHtml = '<div style="margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:600;">Xác suất 4 lớp:</div>';
+  for (const cls of classOrder) {
+    const pVal = Number(probs[cls] || 0) * 100;
+    const barColor = cls === 'Normal' ? 'var(--green)' : (cls === lbl ? 'var(--red)' : '#475569');
+    probHtml += `<div class="shap-row"><div style="display:flex;justify-content:space-between;"><span>${cls}</span><b>${pVal.toFixed(2)}%</b></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.max(1, Math.min(100, pVal)).toFixed(1)}%;background:${barColor};"></div></div></div>`;
+  }
+  let shapHtml = '<div style="margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:600;">Top 3 SHAP:</div>';
   const feats = ctx.top_features || [];
   const maxImp = Math.max(...feats.map(f => Math.abs(f.shap_impact || 0)), 0.001);
   for (const f of feats.slice(0, 3)) {
     const pct = Math.min(100, Math.round((Math.abs(f.shap_impact || 0) / maxImp) * 100));
-    shapHtml += `<div class="shap-row"><div>${f.feature}: <b>${Number(f.value).toFixed(1)}</b> (SHAP ${Number(f.shap_impact).toFixed(2)})</div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+    const sign = Number(f.shap_impact) >= 0 ? '+' : '';
+    shapHtml += `<div class="shap-row"><div>${f.feature}: <b>${Number(f.value).toFixed(1)}</b> (${sign}${Number(f.shap_impact).toFixed(2)})</div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
   }
   const ood = ctx.is_ood !== undefined ? `<br/>Isolation Forest OOD: <b>${ctx.is_ood}</b>` : '';
-  document.getElementById('c1').innerHTML = `Tin cậy: <b>${((ctx.confidence || 0)*100).toFixed(2)}%</b>${ood}${shapHtml}`;
+  document.getElementById('c1').innerHTML = `Tin cậy: <b>${((ctx.confidence || 0)*100).toFixed(2)}%</b>${ood}${probHtml}${shapHtml}`;
 
   // Card 2
   document.getElementById('card2').className = 'agent-card active-ok';

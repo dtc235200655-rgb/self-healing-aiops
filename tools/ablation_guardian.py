@@ -5,6 +5,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import time
@@ -22,14 +23,23 @@ from self_healing_aiops.ml import load_model, predict_context
 from self_healing_aiops.policy import load_policy
 
 
-def _build_cases(artifact: dict[str, Any]) -> list[dict[str, Any]]:
-    data_dir = PROJECT_ROOT / "data/raw/normal_01/data sa bàn"
+def _build_cases(artifact: dict[str, Any], vm1_routed: bool = False) -> list[dict[str, Any]]:
+    if vm1_routed:
+        data_dir = PROJECT_ROOT / "data/raw/vm1_routed"
+        vm3_ip = "192.168.226.20"
+        prefix = "VM1_"
+        bw_sess = "VM1_BW_003"
+    else:
+        data_dir = PROJECT_ROOT / "data/raw/normal_01/data sa bàn"
+        vm3_ip = "192.168.10.20"
+        prefix = ""
+        bw_sess = "BW_015"
     files = {p.stem: p for p in data_dir.rglob("*.csv")}
     session_map = [
-        ("NM_003", "Normal", "Trạng thái bình thường trên VM1 (192.168.226.133), VM2 (192.168.10.10), VM3 (192.168.10.20)."),
-        ("ISP_003", "ISP_Degradation", "Suy hao đường truyền đo từ VM3 (192.168.10.20) tới VM2 (192.168.10.10) qua probe RTT/loss."),
-        ("BF_003", "BruteForce_Scan", "Nhật ký OpenSSH trên VM2 (192.168.10.10) ghi nhận nhiều lượt đăng nhập sai từ VM3 (192.168.10.20)."),
-        ("BW_015", "Bandwidth_Hog", "Lưu lượng iperf3 tăng đột biến giữa VM3 (192.168.10.20) và VM2 (192.168.10.10)."),
+        (f"{prefix}NM_003", "Normal", f"Trạng thái bình thường trên VM1 (192.168.226.133 / 192.168.10.254), VM2 (192.168.10.10), VM3 ({vm3_ip})."),
+        (f"{prefix}ISP_003", "ISP_Degradation", f"Suy hao đường truyền đo từ VM3 ({vm3_ip}) qua VM1 (192.168.10.254) tới VM2 (192.168.10.10) qua probe RTT/loss."),
+        (f"{prefix}BF_003", "BruteForce_Scan", f"Nhật ký OpenSSH trên VM2 (192.168.10.10) ghi nhận nhiều lượt đăng nhập sai từ VM3 ({vm3_ip}) qua VM1."),
+        (bw_sess, "Bandwidth_Hog", f"Lưu lượng iperf3 tăng đột biến từ VM3 ({vm3_ip}) qua VM1 (192.168.10.254) vào VM2 (192.168.10.10)."),
     ]
     cases: list[dict[str, Any]] = []
     base_cols = artifact["feature_columns"]
@@ -130,9 +140,13 @@ def _run_mode(
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--vm1-routed", action="store_true")
+    args = ap.parse_args()
+
     artifact = load_model(PROJECT_ROOT / "models/anomaly_model_live.joblib")
     policy = load_policy(PROJECT_ROOT / "configs/policy.yaml")
-    cases = _build_cases(artifact)
+    cases = _build_cases(artifact, vm1_routed=args.vm1_routed)
     ollama_model = "qwen2.5:3b-instruct"
 
     off_rows = _run_mode(cases, policy, ollama_model, guardian_enabled=False)

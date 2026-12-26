@@ -1,0 +1,283 @@
+{
+  "request": {
+    "timestamp": "2026-12-25T18:08:54.786435+00:00",
+    "telemetry": {
+      "probe_rtt_ms": 151.0,
+      "probe_lost": 0.0,
+      "vm1_rx_bytes_rate": 98.0,
+      "vm1_tx_bytes_rate": 98.0,
+      "vm1_load1": 0.04,
+      "vm2_rx_bytes_rate": 125.7,
+      "vm2_tx_bytes_rate": 172.6,
+      "vm2_cpu_pct": 36.0,
+      "failed_login_10s": 0.0,
+      "vm3_rx_bytes_rate": 275.2,
+      "vm3_tx_bytes_rate": 437.6,
+      "vm3_load1": 0.0
+    },
+    "history": [
+      {
+        "timestamp": "2026-12-25T18:08:44.787479+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.463,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 98.0,
+          "vm1_tx_bytes_rate": 98.0,
+          "vm1_load1": 0.05,
+          "vm2_rx_bytes_rate": 128.3,
+          "vm2_tx_bytes_rate": 176.3,
+          "vm2_cpu_pct": 46.0,
+          "failed_login_10s": 0.0,
+          "vm3_rx_bytes_rate": 215.8,
+          "vm3_tx_bytes_rate": 378.2,
+          "vm3_load1": 0.0
+        }
+      },
+      {
+        "timestamp": "2026-12-25T18:08:45.786416+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 1.2,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 97.0,
+          "vm1_tx_bytes_rate": 97.0,
+          "vm1_load1": 0.05,
+          "vm2_rx_bytes_rate": 128.3,
+          "vm2_tx_bytes_rate": 176.3,
+          "vm2_cpu_pct": 46.0,
+          "failed_login_10s": 0.0,
+          "vm3_rx_bytes_rate": 215.8,
+          "vm3_tx_bytes_rate": 378.2,
+          "vm3_load1": 0.0
+        }
+      },
+      {
+        "timestamp": "2026-12-25T18:08:46.786499+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.531,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 98.0,
+          "vm1_tx_bytes_rate": 98.0,
+          "vm1_load1": 0.05,
+          "vm2_rx_bytes_rate": 123.9,
+          "vm2_tx_bytes_rate": 170.2,
+          "vm2_cpu_pct": 51.0,
+          "failed_login_10s": 0.0,
+          "vm3_rx_bytes_rate": 218.0,
+          "vm3_tx_bytes_rate": 382.0,
+          "vm3_load1": 0.0
+        }
+      },
+      {
+        "timestamp": "2026-12-25T18:08:47.786480+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.77,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 97.0,
+          "vm1_tx_bytes_rate": 97.0,
+          "vm1_load1": 0.05,
+          "vm2_rx_bytes_rate": 125.6,
+          "vm2_tx_bytes_rate": 172.5,
+          "vm2_cpu_pct": 44.0,
+          "failed_login_10s": 0.0,
+          "vm3_rx_bytes_rate": 215.8,
+          "vm3_tx_bytes_rate": 378.2,
+          "vm3_load1": 0.0
+        }
+      },
+      {
+        "timestamp": "2026-12-25T18:08:48.786369+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.565,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 98.0,
+          "vm1_tx_bytes_rate": 98.0,
+          "vm1_load1": 0.05,
+          "vm2_rx_bytes_rate": 202.7,
+          "vm2_tx_bytes_rate": 246.5,
+          "vm2_cpu_pct": 50.0,
+          "failed_login_10s": 0.0,
+          "vm3_rx_bytes_rate": 215.8,
+          "vm3_tx_bytes_rate": 378.2,
+          "vm3_load1": 0.0
+        }
+      },
+      {
+        "timestamp": "2026-12-25T18:08:49.786542+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.701,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 97.0,
+          "vm1_tx_bytes_rate": 97.0,
+          "vm1_load1": 0.05,
+          "vm2_rx_bytes_rate": 202.7,
+          "vm2_tx_bytes_rate": 246.5,
+          "vm2_cpu_pct": 50.0,
+          "failed_login_10s": 0.0,
+          "vm3_rx_bytes_rate": 218.0,
+          "vm3_tx_bytes_rate": 382.0,
+          "vm3_load1": 0.0
+        }
+      },
+      {
+        "timestamp": "2026-12-25T18:08:50.786156+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 0.458,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 98.0,
+          "vm1_tx_bytes_rate": 98.0,
+          "vm1_load1": 0.05,
+          "vm2_rx_bytes_rate": 125.4,
+          "vm2_tx_bytes_rate": 172.3,
+          "vm2_cpu_pct": 46.0,
+          "failed_login_10s": 0.0,
+          "vm3_rx_bytes_rate": 215.8,
+          "vm3_tx_bytes_rate": 378.2,
+          "vm3_load1": 0.0
+        }
+      },
+      {
+        "timestamp": "2026-12-25T18:08:51.791864+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 1.24,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 97.0,
+          "vm1_tx_bytes_rate": 97.0,
+          "vm1_load1": 0.05,
+          "vm2_rx_bytes_rate": 129.0,
+          "vm2_tx_bytes_rate": 177.2,
+          "vm2_cpu_pct": 49.0,
+          "failed_login_10s": 0.0,
+          "vm3_rx_bytes_rate": 215.8,
+          "vm3_tx_bytes_rate": 378.2,
+          "vm3_load1": 0.0
+        }
+      },
+      {
+        "timestamp": "2026-12-25T18:08:52.786243+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 1.24,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 97.0,
+          "vm1_tx_bytes_rate": 97.0,
+          "vm1_load1": 0.04,
+          "vm2_rx_bytes_rate": 197.5,
+          "vm2_tx_bytes_rate": 240.3,
+          "vm2_cpu_pct": 31.0,
+          "failed_login_10s": 0.0,
+          "vm3_rx_bytes_rate": 3421.0,
+          "vm3_tx_bytes_rate": 4235.0,
+          "vm3_load1": 0.0
+        }
+      },
+      {
+        "timestamp": "2026-12-25T18:08:53.786475+00:00",
+        "telemetry": {
+          "probe_rtt_ms": 151.0,
+          "probe_lost": 0.0,
+          "vm1_rx_bytes_rate": 98.0,
+          "vm1_tx_bytes_rate": 98.0,
+          "vm1_load1": 0.04,
+          "vm2_rx_bytes_rate": 197.5,
+          "vm2_tx_bytes_rate": 240.3,
+          "vm2_cpu_pct": 31.0,
+          "failed_login_10s": 0.0,
+          "vm3_rx_bytes_rate": 215.8,
+          "vm3_tx_bytes_rate": 378.2,
+          "vm3_load1": 0.0
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "id": "DEMO12_VM1_ISP_HIGH_T2-live-telemetry",
+        "source": "Live VM telemetry",
+        "text": "Mẫu giám sát trực tiếp từ sa bàn (thiết bị: VM1, VM2, VM3): failed_login_10s=0.0, vm2_rx_bytes_rate=125.7, vm2_tx_bytes_rate=172.6, vm3_tx_bytes_rate=437.6, probe_rtt_ms=151.0, probe_lost=0.0."
+      }
+    ]
+  },
+  "context": {
+    "timestamp": "2026-12-25T18:08:54.786435+00:00",
+    "label": "ISP_Degradation",
+    "confidence": 0.9446752065751782,
+    "probabilities": {
+      "Bandwidth_Hog": 0.00130344707793356,
+      "BruteForce_Scan": 0.038515052738064444,
+      "ISP_Degradation": 0.9446752065751782,
+      "Normal": 0.015506293608823773
+    },
+    "top_features": [
+      {
+        "feature": "probe_rtt_ms",
+        "value": 151.0,
+        "baseline_delta_10s": 135.1832,
+        "shap_impact": 2.8536092906637895
+      },
+      {
+        "feature": "probe_rtt_ms__roll10_mean",
+        "value": 15.8168,
+        "baseline_delta_10s": 135.1832,
+        "shap_impact": 0.7653850354112269
+      },
+      {
+        "feature": "vm3_load1__roll10_mean",
+        "value": 0.0,
+        "baseline_delta_10s": 0.0,
+        "shap_impact": -0.39200095217490594
+      }
+    ],
+    "baseline_delta": {
+      "probe_rtt_ms": 135.1832,
+      "probe_lost": 0.0,
+      "vm1_rx_bytes_rate": 0.5,
+      "vm1_tx_bytes_rate": 0.5,
+      "vm1_load1": -0.008,
+      "vm2_rx_bytes_rate": -30.39,
+      "vm2_tx_bytes_rate": -29.23999999999998,
+      "vm2_cpu_pct": -8.399999999999999,
+      "failed_login_10s": 0.0,
+      "vm3_rx_bytes_rate": -261.56,
+      "vm3_tx_bytes_rate": -327.03999999999996,
+      "vm3_load1": 0.0
+    },
+    "uncertainty": {
+      "entropy": 0.3642273127822453,
+      "margin": 0.9061601538371138
+    },
+    "anomaly_score": -0.10548851727398156,
+    "is_ood": false,
+    "public_benchmark_prior": {
+      "dataset": "UNSW-NB15",
+      "label": "Normal",
+      "confidence": 0.33525793070686
+    }
+  },
+  "diagnosis": {
+    "label": "ISP_Degradation",
+    "summary": "Telemetry cho thấy ISP đã giảm chất lượng dịch vụ, đặc biệt là với thiết bị VM3.",
+    "device": "VM1, VM2, VM3",
+    "ip": null,
+    "evidence_ids": [
+      "DEMO12_VM1_ISP_HIGH_T2-live-telemetry"
+    ],
+    "confidence": 0.9446752065751782
+  },
+  "action": {
+    "id": "collect_diagnostics",
+    "description": "Recommend collecting approved diagnostics and notifying an operator."
+  },
+  "guardian": {
+    "passed": true,
+    "issues": []
+  },
+  "retry_count": 0,
+  "retry_requested": false,
+  "decision": {
+    "timestamp": "2026-12-25T18:08:57.950394+00:00",
+    "label": "ISP_Degradation",
+    "action_id": "collect_diagnostics",
+    "approved": true,
+    "execution": "dry_run",
+    "executed": false,
+    "reason": "Approved for dry-run only."
+  }
+}
