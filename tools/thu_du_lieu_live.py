@@ -21,7 +21,7 @@ from self_healing_aiops.workflow import build_workflow
 # ====== CẤU HÌNH LAB ======
 VM1 = "son002@192.168.226.133"  # Ubuntu router (ens33)
 VM2 = "Administrator@192.168.10.10"  # Windows Server
-VM3 = "nhom01@192.168.10.20"  # Kali (tạo tải)
+VM3 = "nhom01@192.168.226.20"  # Kali (tạo tải, định tuyến qua VM1)
 VM2_IP = "192.168.10.10"  # IP của VM2 mà VM3 gửi tải tới
 # VM2 cần chạy sẵn:  iperf3 -s
 # ======================================
@@ -466,6 +466,7 @@ def run_watch(a, predictor):
 
 
 def main():
+    global VM1, VM2, VM3, VM2_IP
     ap = argparse.ArgumentParser()
     ap.add_argument("session")
     ap.add_argument("scenario", choices=list(LABELS),
@@ -490,7 +491,15 @@ def main():
                     help="Telegram Bot Token (hoặc đặt biến môi trường TELEGRAM_BOT_TOKEN).")
     ap.add_argument("--telegram-chat-id", default=os.environ.get("TELEGRAM_CHAT_ID", ""),
                     help="Telegram Chat ID (hoặc đặt biến môi trường TELEGRAM_CHAT_ID).")
+    ap.add_argument("--vm1-host", default=VM1, help="SSH host cho VM1 router.")
+    ap.add_argument("--vm2-host", default=VM2, help="SSH host cho VM2 server.")
+    ap.add_argument("--vm3-host", default=VM3, help="SSH host cho VM3 attacker/load generator.")
     a = ap.parse_args()
+    VM1 = a.vm1_host
+    VM2 = a.vm2_host
+    VM3 = a.vm3_host
+    if "@" in VM2:
+        VM2_IP = VM2.split("@", 1)[1]
     if a.live_agent and not a.live_model:
         ap.error("--live-agent requires --live-model")
     if a.scenario == "watch" and not a.live_model:

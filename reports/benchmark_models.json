@@ -5,81 +5,81 @@
       "features": 12,
       "accuracy": 1.0,
       "macro_f1": 1.0,
-      "log_loss": 0.0117,
-      "brier_score": 0.0007,
-      "latency_ms_per_sample": 0.0014
+      "log_loss": 0.0369,
+      "brier_score": 0.0049,
+      "latency_ms_per_sample": 0.0078
     },
     {
       "model": "LogisticRegression (60 temporal)",
       "features": 60,
       "accuracy": 1.0,
       "macro_f1": 1.0,
-      "log_loss": 0.01,
-      "brier_score": 0.0006,
-      "latency_ms_per_sample": 0.0019
+      "log_loss": 0.0315,
+      "brier_score": 0.0116,
+      "latency_ms_per_sample": 0.0079
     },
     {
       "model": "RandomForest (12 raw)",
       "features": 12,
-      "accuracy": 1.0,
-      "macro_f1": 1.0,
-      "log_loss": 0.1559,
-      "brier_score": 0.0702,
-      "latency_ms_per_sample": 0.0367
+      "accuracy": 0.8455,
+      "macro_f1": 0.6667,
+      "log_loss": 0.2391,
+      "brier_score": 0.1469,
+      "latency_ms_per_sample": 0.2242
     },
     {
       "model": "RandomForest (60 temporal)",
       "features": 60,
-      "accuracy": 0.9987,
-      "macro_f1": 0.9987,
-      "log_loss": 0.1903,
-      "brier_score": 0.0821,
-      "latency_ms_per_sample": 0.0361
+      "accuracy": 0.9837,
+      "macro_f1": 0.9782,
+      "log_loss": 0.2752,
+      "brier_score": 0.1434,
+      "latency_ms_per_sample": 0.2221
     },
     {
       "model": "LightGBM (12 raw, uncalibrated)",
       "features": 12,
-      "accuracy": 0.9974,
-      "macro_f1": 0.9975,
-      "log_loss": 0.1308,
-      "brier_score": 0.0931,
-      "latency_ms_per_sample": 0.004
+      "accuracy": 0.8374,
+      "macro_f1": 0.6583,
+      "log_loss": 0.3687,
+      "brier_score": 0.2439,
+      "latency_ms_per_sample": 0.0127
     },
     {
       "model": "LightGBM (60 temporal, uncalibrated)",
       "features": 60,
-      "accuracy": 1.0,
-      "macro_f1": 1.0,
-      "log_loss": 0.0089,
-      "brier_score": 0.0007,
-      "latency_ms_per_sample": 0.0065
+      "accuracy": 0.8455,
+      "macro_f1": 0.6667,
+      "log_loss": 0.1979,
+      "brier_score": 0.1506,
+      "latency_ms_per_sample": 0.0137
     },
     {
       "model": "LightGBM (60 temporal + Calibration) [Agent 1]",
       "features": 60,
-      "accuracy": 0.9961,
-      "macro_f1": 0.9952,
-      "log_loss": 0.031,
-      "brier_score": 0.0098,
-      "latency_ms_per_sample": 0.0092
+      "accuracy": 0.9756,
+      "macro_f1": 0.9705,
+      "log_loss": 0.1423,
+      "brier_score": 0.0774,
+      "latency_ms_per_sample": 0.024
     }
   ],
   "leave_one_attack_out": [
     {
       "unseen_attack": "BruteForce_Scan",
-      "test_samples": 141,
-      "supervised_missed_as_normal_rate": 1.0,
-      "isolation_forest_ood_detection_rate": 0.0709
+      "test_samples": 19,
+      "supervised_missed_as_normal_rate": 0.0,
+      "isolation_forest_ood_detection_rate": 0.0
     },
     {
       "unseen_attack": "Bandwidth_Hog",
-      "test_samples": 141,
-      "supervised_missed_as_normal_rate": 1.0,
-      "isolation_forest_ood_detection_rate": 0.1489
+      "test_samples": 19,
+      "supervised_missed_as_normal_rate": 0.1053,
+      "isolation_forest_ood_detection_rate": 0.5263
     },
     {
       "unseen_attack": "ISP_Degradation",
-      "test_samples": 141,
+      "test_samples": 19,
       "supervised_missed_as_normal_rate": 1.0,
       "isolation_forest_ood_detection_rate": 0.0
     }

@@ -58,8 +58,11 @@ def test_sandbox_3vm() -> None:
     model_features = art.get("model_feature_columns", base_features)
     predictor = art.get("calibrator") or art["model"]
 
-    test_sessions = ["NM_003", "ISP_003", "BF_003", "BW_015"]
-    files = {p.stem: p for p in (PROJECT_ROOT / "data/raw/normal_01/data sa bàn").rglob("*.csv")}
+    test_sessions = ["VM1_NM_003", "VM1_ISP_003", "VM1_BF_003", "VM1_BW_003"]
+    files = {p.stem: p for p in (PROJECT_ROOT / "data/raw/vm1_routed").rglob("*.csv")}
+    if not all(s in files for s in test_sessions):
+        test_sessions = ["NM_003", "ISP_003", "BF_003", "BW_015"]
+        files = {p.stem: p for p in (PROJECT_ROOT / "data/raw/normal_01/data sa bàn").rglob("*.csv")}
     frames = []
     for s in test_sessions:
         if s in files:
@@ -68,14 +71,14 @@ def test_sandbox_3vm() -> None:
                 d["session_id"] = s
             frames.append(d)
     if not frames:
-        print("Không tìm thấy các file test sa bàn (NM_003, ISP_003, BF_003, BW_015).")
+        print("Không tìm thấy các file test sa bàn.")
         return
 
     combined = pd.concat(frames, ignore_index=True)
     expanded, _ = build_temporal_features_df(combined, base_features, session_column="session_id", time_column="ts")
     clean = expanded[~((expanded.label == "Normal") & (expanded.failed_login_10s > 0))]
     preds = predictor.predict(clean[model_features])
-    print(f"Số mẫu test sa bàn (4 phiên giữ riêng): {len(clean)}")
+    print(f"Số mẫu test sa bàn (4 phiên giữ riêng: {', '.join(test_sessions)}): {len(clean)}")
     print(f"- Accuracy={accuracy_score(clean['label'], preds):.4f}, "
           f"macro-F1={f1_score(clean['label'], preds, average='macro'):.4f}")
 

@@ -24,14 +24,21 @@ FEATURES = ["probe_rtt_ms", "probe_lost", "vm1_rx_bytes_rate", "vm1_tx_bytes_rat
 SPLIT = {"train": ["NM_001", "ISP_001", "BF_001", "BW_013"],
          "val":   ["NM_002", "ISP_002", "BF_002", "BW_014"],
          "test":  ["NM_003", "ISP_003", "BF_003", "BW_015"]}
+VM1_SPLIT = {"train": ["VM1_NM_001", "VM1_ISP_001", "VM1_BF_001", "VM1_BW_001"],
+             "val":   ["VM1_NM_002", "VM1_ISP_002", "VM1_BF_002", "VM1_BW_002"],
+             "test":  ["VM1_NM_003", "VM1_ISP_003", "VM1_BF_003", "VM1_BW_003"]}
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--data", default=".")
+ap.add_argument("--vm1-routed", action="store_true",
+                help="Dùng 12 phiên VM1_* định tuyến qua Router VM1 thay cho bộ split cũ.")
 ap.add_argument("--artifact", default="models/anomaly_model_live.joblib",
                 help="Đường dẫn artifact joblib để workflow live nạp.")
 ap.add_argument("--joblib-only", action="store_true",
                 help="Chỉ ghi artifact joblib; giữ nguyên model_lgbm.txt và alerts_sample.json hiện có.")
 args = ap.parse_args()
+if args.vm1_routed:
+    SPLIT = VM1_SPLIT
 
 files = {p.stem: p for p in Path(args.data).rglob("*.csv")}
 missing = [s for v in SPLIT.values() for s in v if s not in files]

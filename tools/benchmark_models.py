@@ -5,6 +5,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import time
@@ -49,6 +50,11 @@ SPLIT = {
     "val": ["NM_002", "ISP_002", "BF_002", "BW_014"],
     "test": ["NM_003", "ISP_003", "BF_003", "BW_015"],
 }
+VM1_SPLIT = {
+    "train": ["VM1_NM_001", "VM1_ISP_001", "VM1_BF_001", "VM1_BW_001"],
+    "val": ["VM1_NM_002", "VM1_ISP_002", "VM1_BF_002", "VM1_BW_002"],
+    "test": ["VM1_NM_003", "VM1_ISP_003", "VM1_BF_003", "VM1_BW_003"],
+}
 
 
 def _multiclass_brier(y_true: pd.Series, probs: np.ndarray, classes: list[str]) -> float:
@@ -59,15 +65,15 @@ def _multiclass_brier(y_true: pd.Series, probs: np.ndarray, classes: list[str]) 
     return float(np.mean(np.sum((probs - one_hot) ** 2, axis=1)))
 
 
-def _load_split(data_dir: Path) -> tuple[dict[str, pd.DataFrame], list[str]]:
+def _load_split(data_dir: Path, split_map: dict[str, list[str]]) -> tuple[dict[str, pd.DataFrame], list[str]]:
     files = {p.stem: p for p in data_dir.rglob("*.csv")}
-    missing = [s for v in SPLIT.values() for s in v if s not in files]
+    missing = [s for v in split_map.values() for s in v if s not in files]
     if missing:
         raise SystemExit(f"Thiếu file dữ liệu sa bàn: {missing}")
 
     loaded: dict[str, pd.DataFrame] = {}
     temporal_cols: list[str] = []
-    for split_name, sessions in SPLIT.items():
+    for split_name, sessions in split_map.items():
         frames = []
         for s in sessions:
             d = pd.read_csv(files[s]).sort_values("ts")
@@ -163,8 +169,17 @@ def _eval_leave_one_attack_out(
 
 
 def main() -> None:
-    data_dir = PROJECT_ROOT / "data/raw/normal_01/data sa bàn"
-    data, temporal_cols = _load_split(data_dir)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--vm1-routed", action="store_true", help="Benchmark trên 12 phiên VM1_* định tuyến qua Router VM1.")
+    args = ap.parse_args()
+
+    if args.vm1_routed:
+        data_dir = PROJECT_ROOT / "data/raw/vm1_routed"
+        split_map = VM1_SPLIT
+    else:
+        data_dir = PROJECT_ROOT / "data/raw/normal_01/data sa bàn"
+        split_map = SPLIT
+    data, temporal_cols = _load_split(data_dir, split_map)
     tr, va, te = data["train"], data["val"], data["test"]
 
     candidates = [
@@ -262,7 +277,7 @@ def main() -> None:
     ]
     loao_rows = _eval_leave_one_attack_out(data, temporal_cols)
 
-    print("\n=== SO SÁNH ĐA MÔ HÌNH TRÊN TẬP TEST SA BÀN (762 MẪU, CHIA THEO PHIÊN) ===")
+    print(f"\n=== SO SÁNH ĐA MÔ HÌNH TRÊN TẬP TEST SA BÀN ({len(te)} MẪU, CHIA THEO PHIÊN) ===")
     print(pd.DataFrame(model_rows).to_string(index=False))
 
     print("\n=== KIỂM TRA LEAVE-ONE-ATTACK-OUT (ISOLATION FOREST OOD) ===")
@@ -279,7 +294,7 @@ def main() -> None:
     md_lines = [
         "# Kết quả đối chứng đa mô hình & Leave-One-Attack-Out",
         "",
-        "## 1. So sánh mô hình trên tập test sa bàn (762 mẫu, chia theo phiên)",
+        f"## 1. So sánh mô hình trên tập test sa bàn ({len(te)} mẫu, chia theo phiên)",
         "",
         "| Mô hình | Số feature | Accuracy | Macro-F1 | Log-Loss | Brier Score | Độ trễ (ms/mẫu) |",
         "|---|---:|---:|---:|---:|---:|---:|",
