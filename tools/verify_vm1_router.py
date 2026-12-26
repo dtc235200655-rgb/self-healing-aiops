@@ -1,7 +1,7 @@
 """Verify that VM1 sits on the routing path between VM3 and VM2 and lab prerequisites are ready.
 
 Usage:
-    python tools/verify_vm1_router.py --vm3-host nhom01@192.168.64.20 --vm1-lan-ip 192.168.10.254
+    python tools/verify_vm1_router.py --vm3-host nhom01@192.168.226.20 --vm1-lan-ip 192.168.10.254
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def main() -> None:
     ap.add_argument("--vm3-host", default="nhom01@192.168.226.20")
     ap.add_argument("--vm2-ip", default="192.168.10.10")
     ap.add_argument("--vm1-lan-ip", default="192.168.10.254")
-    ap.add_argument("--vm1-wan-ip", default="192.168.64.10")
+    ap.add_argument("--vm1-wan-ip", default="192.168.226.133")
     args = ap.parse_args()
 
     ok = True
