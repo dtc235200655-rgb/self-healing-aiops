@@ -1,6 +1,6 @@
 # Self-Healing AIOps MVP
 
-MVP theo báo cáo: LightGBM đa lớp, `predict_proba`, giải thích SHAP top 3, RCA cục bộ qua Ollama, Guardian có tối đa một lần phản hồi, và YAML allowlist ở chế độ dry-run. Mọi lệnh SSH/WinRM và tự động thực thi đều không được triển khai.
+MVP theo báo cáo: LightGBM đa lớp (kèm đặc trưng thời gian 10 mẫu, Calibration & Isolation Forest), `predict_proba`, giải thích SHAP top 3, RCA cục bộ qua Ollama, Guardian có tối đa một lần phản hồi, YAML allowlist ở chế độ `dry-run`, cảnh báo Telegram tiếng Việt và Web Dashboard 5 tác tử. Collector `tools/thu_du_lieu_live.py` chỉ dùng SSH để đọc telemetry (read-only); mọi hành động tự động sửa mạng/thực thi lệnh lên VM đều chưa được bật.
 
 ## Môi trường
 
@@ -109,7 +109,7 @@ self-healing-aiops train --csv data\labeled.csv --artifact models\anomaly_model.
 
 Chỉ các lớp có trong dữ liệu huấn luyện mới được học. Project hiện có dữ liệu pilot bốn lớp và script `train.py`; artifact tương thích với workflow live được lưu riêng tại `models\anomaly_model_live.joblib`. Pipeline CLI `train` ở trên vẫn dùng split tổng quát, còn `train.py` dùng các session cố định trong `data\raw\normal_01\data sa bàn`.
 
-For an exploratory model when the full four-label dataset is not ready, `--pilot` permits training on labels observed in the training split. Save it under a separate artifact name; the report lists labels missing from training/evaluation. A pilot artifact is not a substitute for the complete four-class model.
+Với mô hình thử nghiệm khi bộ dữ liệu bốn nhãn chưa đầy đủ, cờ `--pilot` cho phép huấn luyện trên các nhãn quan sát được trong tập train. Nên lưu ra tên artifact riêng; báo cáo sẽ liệt kê các nhãn còn thiếu ở tập train/đánh giá. Artifact pilot không thay thế cho mô hình đủ bốn lớp.
 
 ### Pilot lab từ 12 session mới
 
@@ -258,12 +258,50 @@ SHAP là đóng góp vào dự đoán, không chứng minh quan hệ nhân quả
 
 ## Cấu trúc thư mục tham chiếu
 
-- configs/: chứa policy.yaml và cấu hình ngưỡng/cảnh báo.
-- agents/: điều phối luồng 5 tác tử (telemetry/ML, RCA, remediation, guardian, policy).
-- tools/: bộ thu thập metric/log và giao tiếp hạ tầng.
-- src/: mã xử lý dữ liệu, huấn luyện LightGBM, tính SHAP và schema.
-- tests/: bộ kiểm thử đơn vị và kiểm tra hợp đồng JSON.
-- models/: lưu trọng số mô hình và bộ chuẩn hóa đã khớp trên tập train.
+- `src/self_healing_aiops/`: mã nguồn chính của luồng 5 tác tử (`ml.py`, `agents.py`, `guardian.py`, `policy.py`, `workflow.py`, `notifier.py`, `dataset.py`, `cli.py`, `schemas.py`).
+- `configs/`: chứa `policy.yaml` (allowlist hành động dry-run) và `devices.example.yaml`.
+- `tools/`: script thu telemetry live qua SSH, chuẩn hóa dữ liệu, huấn luyện, đối chứng mô hình, ablation Guardian và Web Dashboard.
+- `tests/`: bộ 40 unit test kiểm tra toàn bộ pipeline.
+- `models/`: lưu artifact mô hình đã huấn luyện (bị `.gitignore` bỏ qua).
+- `reports/`: báo cáo JSON/Markdown và log thực nghiệm (`benchmark_models`, `unsw_nb15_metrics`, `guardian_ablation`, `pilot_run`, `live_demo`).
+- `samples/` & `docs/`: dữ liệu cảnh báo mẫu, output dry-run mẫu và tài liệu schema.
+
+## Web Dashboard 5 tác tử & Cảnh báo Telegram
+
+Mở giao diện trực quan hóa luồng 5 tác tử (không cần cài thêm web framework, chạy bằng dữ liệu `*_agent_result*.json` và CSV live có sẵn):
+
+```powershell
+.\.venv\Scripts\python.exe tools\dashboard.py --port 8501
+```
+
+Sau đó mở trình duyệt tại `http://127.0.0.1:8501` (dừng bằng `Ctrl+C`).
+
+Để nhận cảnh báo tiếng Việt (`UTC+7`) qua Telegram Bot khi chạy chế độ live/watch (`src/self_healing_aiops/notifier.py`), thiết lập biến môi trường trước khi chạy `thu_du_lieu_live.py`:
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN = "DAN_TOKEN_BOT"
+$env:TELEGRAM_CHAT_ID   = "DAN_CHAT_ID"
+```
+
+Nếu không thiết lập 2 biến trên, bước gửi Telegram sẽ tự động bỏ qua và không làm gián đoạn pipeline.
+
+## Đối chứng mô hình, UNSW-NB15 & Ablation Guardian
+
+- **So sánh đa mô hình & Leave-One-Attack-Out (Isolation Forest):**
+  ```powershell
+  .\.venv\Scripts\python.exe tools\benchmark_models.py
+  ```
+  Kết quả lưu tại `reports/benchmark_models.json` và `reports/benchmark_models.md`.
+- **Huấn luyện nhánh benchmark UNSW-NB15 (song song với dữ liệu sa bàn):**
+  ```powershell
+  .\.venv\Scripts\python.exe tools\train_unsw.py
+  ```
+  Kết quả lưu tại `reports/unsw_nb15_metrics.json`.
+- **Đánh giá đối chứng Guardian (BẬT vs TẮT, yêu cầu Ollama cục bộ):**
+  ```powershell
+  .\.venv\Scripts\python.exe tools\ablation_guardian.py
+  ```
+  Kết quả lưu tại `reports/guardian_ablation.json`.
 
 ## Demo live trên sa bàn ba VM
 
