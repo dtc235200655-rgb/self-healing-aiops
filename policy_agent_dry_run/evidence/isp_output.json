@@ -1,0 +1,12 @@
+{
+  "alert_id": "DEMO_ISP_001",
+  "label": "ISP_Degradation",
+  "severity": "medium",
+  "target": "VM1",
+  "status": "DRY_RUN_SUCCESS",
+  "proposed_action": "review_link_health",
+  "description": "Kiểm tra độ trễ, mất gói và trạng thái đường truyền.",
+  "execution_mode": "dry_run",
+  "executed": false,
+  "requires_human_review": true
+}
